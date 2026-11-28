@@ -3,25 +3,23 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import generatePayload from 'promptpay-qr';
 import qrcode from 'qrcode';
-import axios from 'axios';
+import axios from 'axios'; 
 import { signToken } from '../middleware/auth.js';
 
-// โหลด Environment Variables
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 dotenv.config();
 
-// หน่วยความจำชั่วคราวสำหรับเก็บรหัส OTP พร้อมเวลาหมดอายุ (In-Memory Store)
 const otpStore = new Map();
 
-// ฟังก์ชันทำความสะอาดเบอร์โทรศัพท์ (ตัดขีด เว้นวรรค ให้เหลือเฉพาะตัวเลข)
+//ฟังก์ชันทำความสะอาดเบอร์โทรศัพท์
 const normalizePhone = (phone) => {
   if (!phone) return '';
   return String(phone).replace(/[^0-9]/g, '').trim();
 };
 
-// 1. สร้าง PromptPay QR Code 
+//สร้าง PromptPay QR Code 
 export const generatePromptPayQR = async (req, res) => {
   try {
     const { amount } = req.body;
@@ -53,7 +51,7 @@ export const generatePromptPayQR = async (req, res) => {
   }
 };
 
-// 2. ขอรหัส OTP และยิง SMS ผ่าน Thaibulksms
+//ขอรหัส OTP และยิง SMS ผ่าน Thaibulksms
 export const sendServerOtp = async (req, res) => {
   try {
     const { phone } = req.body;
@@ -63,7 +61,7 @@ export const sendServerOtp = async (req, res) => {
       return res.status(400).json({ message: 'กรุณาระบุเบอร์โทรศัพท์ที่ถูกต้อง' });
     }
 
-    // กันกดขอซ้ำรัวๆ (กัน SMS เปลืองเงิน)
+    //กันกดขอซ้ำรัวๆ
     const existing = otpStore.get(cleanPhone);
     if (existing && Date.now() - existing.sentAt < 60 * 1000) {
       return res.status(429).json({ message: 'ขอรหัสได้ทุก 60 วินาที กรุณารอสักครู่' });
@@ -112,7 +110,7 @@ export const sendServerOtp = async (req, res) => {
   }
 };
 
-// 3. ตรวจสอบรหัส OTP
+//ตรวจสอบรหัส OTP
 export const verifyServerOtp = async (req, res) => {
   try {
     const { phone, otp } = req.body;
