@@ -65,29 +65,38 @@ export default function PaymentPage() {
     accountName: 'ธิดาพร อู่แสงทอง',
   };
 
-  // ดึง PromptPay QR Code จริงจาก Backend
+    //ดึง PromptPay QR Code จาก Backend 
   useEffect(() => {
-    const fetchPromptPayQR = async () => {
-      if (!orderData || payableAmount <= 0) return;
+    if (!orderData || payableAmount <= 0) return;
+    let cancelled = false;
 
+    const fetchPromptPayQR = async () => {
+      setIsQrLoading(true);
+      setQrError(false);
       try {
-        setIsQrLoading(true);
         const res = await generatePromptPayQRApi(payableAmount);
-        if (res && res.qrCodeUrl) {
+        if (cancelled) return;
+        if (res?.qrCodeUrl) {
           setQrCodeUrl(res.qrCodeUrl);
+          if (res.bankAccount) setBankAccount(res.bankAccount);
         } else {
-          setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=PROMPTPAY_NN_LAUNDROMAT_AMOUNT_${payableAmount}THB`);
+          setQrCodeUrl('');
+          setQrError(true);
         }
       } catch (err) {
-        console.error('Failed to generate real PromptPay QR, using fallback:', err);
-        setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=PROMPTPAY_NN_LAUNDROMAT_AMOUNT_${payableAmount}THB`);
+        console.error('Failed to generate PromptPay QR:', err);
+        if (!cancelled) {
+          setQrCodeUrl('');
+          setQrError(true);
+        }
       } finally {
-        setIsQrLoading(false);
+        if (!cancelled) setIsQrLoading(false);
       }
     };
 
     fetchPromptPayQR();
-  }, [payableAmount, orderData]);
+    return () => { cancelled = true; };
+  }, [payableAmount, orderData, qrReloadKey]);
 
   const handleCopyAccount = () => {
     navigator.clipboard.writeText(bankAccount.accountNumber.replace(/-/g, ''));
@@ -95,11 +104,11 @@ export default function PaymentPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // ฟังก์ชันดาวน์โหลด QR Code สำหรับผู้ใช้ทั่วไป และแจ้งเตือนผู้ใช้ LINE
+  //ฟังก์ชันดาวน์โหลด QR Code 
   const handleDownloadQr = async () => {
     if (!qrCodeUrl) return;
 
-    // ตรวจสอบเบราว์เซอร์ของ LINE
+   
     const isLine = /Line/i.test(navigator.userAgent);
     if (isLine) {
       showAlert(
@@ -125,7 +134,7 @@ export default function PaymentPage() {
     }
   };
 
-  // บีบอัดรูปสลิปให้มีขนาดไม่เกิน 300 KB ป้องกันขนาดล้น Network Payload
+  //บีบอัดรูปสลิปป้องกันขนาดล้น Network Payload
   const handleSlipChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -160,7 +169,7 @@ export default function PaymentPage() {
     }
   };
 
-  // ยืนยันการชำระเงินและบันทึกออเดอร์
+  //ยืนยันการชำระเงินและบันทึกออเดอร์
   const handleConfirmPayment = async (e) => {
     e.preventDefault();
     if (!slipImage) {
@@ -174,7 +183,7 @@ export default function PaymentPage() {
       setIsSubmitting(true);
 
       if (isRetry) {
-        // 1. Retry Flow
+        //Retry Flow
         await updateOrder(orderData.id, {
           paymentVerified: false,
           paymentRejected: false,
@@ -207,7 +216,6 @@ export default function PaymentPage() {
 
         if (setOrders) setOrders(updatedOrders);
 
-        // ตัดรูปภาพ Base64 ออกก่อนเซฟลง localStorage เพื่อไม่ให้ความจุเต็มเด็ดขาด
         try {
           const safeStorage = updatedOrders.map(o => ({
             ...o,
@@ -221,7 +229,7 @@ export default function PaymentPage() {
         }
 
       } else {
-        // 2. New Order Flow (ยิงตรงลง Backend MySQL)
+        //New Order Flow (ยิงตรงลง MySQL)
         const orderPayload = {
           customerName: orderData.customerName || customerName,
           customerPhone: orderData.customerPhone || customerPhone,
@@ -246,7 +254,10 @@ export default function PaymentPage() {
         };
 
         const res = await createNewOrder(orderPayload);
-        const finalOrder = res.order || { ...orderPayload, id: res.id || 'NN-NEW' };
+        if (!res?.order) {
+        throw new Error('ไม่ได้รับข้อมูลออเดอร์จากเซิร์ฟเวอร์ กรุณาตรวจสอบรายการออเดอร์ของคุณก่อนสั่งซ้ำ');
+        }
+        const finalOrder = res.order;
 
         const existingOrders = orders && orders.length > 0
           ? orders
@@ -255,7 +266,6 @@ export default function PaymentPage() {
         const updatedOrders = [finalOrder, ...existingOrders];
         if (setOrders) setOrders(updatedOrders);
 
-        // ตัดรูป Base64 ขนาดใหญ่ออกก่อนเซฟลง localStorage
         try {
           const safeStorage = updatedOrders.map(o => ({
             ...o,
@@ -378,7 +388,7 @@ export default function PaymentPage() {
               {orderData.plasticBagCount > 0 && (
                 <div className="flex justify-between items-center text-[11.5px]">
                   <span className="text-slate-500 font-medium">ถุงพลาสติกใส่ผ้า</span>
-                  <span className="text-slate-900 font-bold">{orderData.plasticBagCount} ใบ (+{orderData.plasticBagPrice || orderData.plasticBagCount * 5}฿)</span>
+                  <span className="text-slate-900 font-bold">{orderData.plasticBagCount} ใบ (+{orderData.plasticBagPrice ?? 0}฿)</span>
                 </div>
               )}
 
@@ -455,7 +465,16 @@ export default function PaymentPage() {
                       className="w-48 h-48 object-contain rounded-xl select-all pointer-events-auto"
                     />
                   ) : (
-                    <div className="text-xs text-slate-400 py-10">ไม่สามารถโหลด QR Code ได้</div>
+                      <div className="flex flex-col items-center gap-2 py-8">
+                        <span className="text-xs text-slate-500 font-medium">ไม่สามารถโหลด QR Code ได้</span>
+                          <button
+                            type="button"
+                            onClick={() => setQrReloadKey((k) => k + 1)}
+                            className="text-xs font-bold text-[#1d61f2] underline cursor-pointer"
+                          >
+                            ลองใหม่อีกครั้ง
+                          </button>
+                    </div>
                   )}
                 </div>
 
@@ -575,7 +594,7 @@ export default function PaymentPage() {
           </button>
         </div>
 
-        {/* Modal แจ้งเตือนส่งสลิปสำเร็จ */}
+        {/* แจ้งเตือนส่งสลิปสำเร็จ */}
         {isSuccessModalOpen && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-xs">
             <div className="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center animate-in zoom-in-95 duration-200">
@@ -601,7 +620,7 @@ export default function PaymentPage() {
           </div>
         )}
 
-        {/* Modal แจ้งเตือนข้อผิดพลาด */}
+        {/* แจ้งเตือนข้อผิดพลาด */}
         {alertModal.isOpen && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-xs">
             <div className="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-150">
