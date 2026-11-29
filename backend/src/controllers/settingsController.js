@@ -54,7 +54,7 @@ export const readSettings = async () => {
 
 const PRICE_GROUPS = ['washDry', 'bedding', 'specialWashDry', 'specialBedding'];
 
-// ตรวจและทำความสะอาดข้อมูลราคาก่อนบันทึก (กันราคาติดลบ ข้อความแปลกปลอม)
+//ตรวจและทำความสะอาดข้อมูลราคาก่อนบันทึก
 const normalizePricing = (p) => {
   if (!p || typeof p !== 'object') return null;
   const out = {};
@@ -80,7 +80,7 @@ const normalizePricing = (p) => {
   return out;
 };
 
-// GET /api/settings (ทุกคนเรียกได้ รวมลูกค้าที่ยังไม่ล็อกอิน)
+//GET /api/settings (ทุกคนเรียกได้)
 export const getSettings = async (req, res) => {
   try {
     res.status(200).json(await readSettings());
@@ -90,7 +90,7 @@ export const getSettings = async (req, res) => {
   }
 };
 
-// PUT /api/settings (เฉพาะแอดมิน) ส่งมาเฉพาะค่าที่ต้องการเปลี่ยนก็ได้
+//PUT /api/settings (เฉพาะแอดมิน)
 export const updateSettings = async (req, res) => {
   try {
     const body = req.body || {};

@@ -1,7 +1,7 @@
 import pool from '../config/db.js';
 import { uploadImage } from '../utils/cloudinary.js';
 import { readSettings } from './settingsController.js';
-import { computeOrderPrice } from '../utils/pricing.js';
+import { computeOrderPrice, REWARD_DISCOUNT_RATE, REWARD_STAMPS_REQUIRED } from '../utils/pricing.js';
 
 const getNextRunningOrderId = async (connection) => {
   const [rows] = await connection.query(`
@@ -68,6 +68,7 @@ export const getOrders = async (req, res) => {
         o.payment_status AS paymentStatus,
         o.payment_verified AS paymentVerified,
         o.payment_rejected AS paymentRejected,
+        o.reward_applied AS rewardApplied,
         o.reject_reason AS rejectReason,
         o.cancel_reason AS cancelReason,
         o.cancelled_at AS cancelledAt,
@@ -148,6 +149,7 @@ export const getOrders = async (req, res) => {
         statusStep: Number(row.statusStep),
         statusTitle: row.statusTitle,
         totalPrice: Number(row.totalPrice || row.paymentAmount || 0),
+        rewardApplied: Boolean(row.rewardApplied),
         pickupTime: row.pickupTime,
         deliveryTime: row.deliveryTime,
         note: row.note || '',
@@ -203,18 +205,49 @@ export const createOrder = async (req, res) => {
           }
         const priced = computeOrderPrice(settings.pricing, data);
           if (priced.error) {
+          await connection.rollback();
+          return res.status(400).json({ message: priced.error });
+        }
+
+        // ตรวจสิทธิ์ซักฟรี: ทุก 10 ออเดอร์ที่ซักสำเร็จ (ไม่นับออเดอร์ที่ใช้สิทธิ์) ได้ 1 สิทธิ์
+        rewardDiscount = 0;
+        if (data.useReward) {
+          if (!data.packageId) {
             await connection.rollback();
-            return res.status(400).json({ message: priced.error });
+            return res.status(400).json({ message: 'ต้องเลือกแพ็กเกจหลักจึงจะใช้สิทธิ์ซักฟรีได้' });
           }
-          if (Number(data.totalPrice) !== priced.total) {
+      
+          await connection.query('SELECT customer_id FROM Customer WHERE customer_id = ? FOR UPDATE', [req.user.id]);
+          const [[stampRow]] = await connection.query(
+            'SELECT COUNT(*) AS c FROM `Order` WHERE customer_id = ? AND status_step = 7 AND reward_applied = 0',
+            [req.user.id]
+          );
+          const [[usedRow]] = await connection.query(
+            "SELECT COUNT(*) AS c FROM `Order` WHERE customer_id = ? AND reward_applied = 1 AND status <> 'cancelled'",
+            [req.user.id]
+          );
+          if (Math.floor(Number(stampRow.c) / REWARD_STAMPS_REQUIRED) <= Number(usedRow.c)) {
             await connection.rollback();
-            return res.status(409).json({
-              message: 'ราคาบริการมีการเปลี่ยนแปลง กรุณากลับไปหน้าสั่งซื้อและทำรายการใหม่อีกครั้ง',
-            });
+            return res.status(400).json({ message: 'คุณยังไม่มีสิทธิ์ซักฟรี' });
           }
-          data.totalPrice = priced.total;
-          data.specialItems = priced.specialItems;
-          data.plasticBagCount = priced.plasticBagCount;
+          rewardDiscount = Math.floor(priced.basePrice * REWARD_DISCOUNT_RATE);
+        }
+        const finalTotal = priced.total - rewardDiscount;
+
+        if (Number(data.totalPrice) !== finalTotal) {
+          await connection.rollback();
+          return res.status(409).json({
+            message: 'ราคาบริการมีการเปลี่ยนแปลง กรุณากลับไปหน้าสั่งซื้อและทำรายการใหม่อีกครั้ง',
+          });
+        }
+      
+        if (finalTotal > 0 && !data.slipImage) {
+          await connection.rollback();
+          return res.status(400).json({ message: 'กรุณาแนบสลิปการโอนเงิน' });
+        }
+        data.totalPrice = finalTotal;
+        data.specialItems = priced.specialItems;
+        data.plasticBagCount = priced.plasticBagCount;
 
     // ใช้ข้อมูลจากบัญชีที่ล็อกอิน ไม่เชื่อชื่อ/เบอร์ที่หน้าเว็บส่งมา และไม่สร้างลูกค้าอัตโนมัติอีก
     const [me] = await connection.query(
@@ -332,6 +365,13 @@ export const createOrder = async (req, res) => {
           ]
         );
       }
+    }
+
+      if (data.useReward && rewardDiscount >= 0 && data.packageId) {
+        await connection.query(
+          'UPDATE `Order` SET reward_applied = 1, status_title = ? WHERE order_id = ?',
+          [Number(data.totalPrice) === 0 ? 'ใช้สิทธิ์ซักฟรี รอร้านยืนยันและจัดไรเดอร์' : 'รอตรวจสอบสลิป (ใช้สิทธิ์ส่วนลดแล้ว)', orderId]
+      );
     }
 
     await connection.commit();

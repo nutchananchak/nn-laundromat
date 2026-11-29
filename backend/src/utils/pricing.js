@@ -1,4 +1,6 @@
-// คำนวณราคาออเดอร์ฝั่งเซิร์ฟเวอร์ จากราคาในฐานข้อมูล (ไม่เชื่อราคาที่เบราว์เซอร์ส่งมา)
+export const REWARD_DISCOUNT_RATE = 1; //1=แพ็กเกจหลักฟรี 100%
+export const REWARD_STAMPS_REQUIRED = 10; 
+
 const toCount = (v, max) => {
   const n = Number(v);
   if (!Number.isInteger(n) || n < 0 || n > max) return null;
@@ -10,7 +12,6 @@ export const computeOrderPrice = (pricing, data) => {
   const pkgGroup = isBedding ? pricing.bedding : pricing.washDry;
   const specialGroup = isBedding ? pricing.specialBedding : pricing.specialWashDry;
 
-  // แพ็กเกจหลัก (ไม่เลือกได้ ถ้าสั่งเฉพาะรายการพิเศษ)
   let basePrice = 0;
   let packageName = data.packageName || '';
   if (data.packageId) {
@@ -19,7 +20,6 @@ export const computeOrderPrice = (pricing, data) => {
     basePrice = pkg.price;
   }
 
-  // รายการพิเศษ
   const specialItems = [];
   let specialTotal = 0;
   for (const raw of Array.isArray(data.specialItems) ? data.specialItems : []) {
@@ -37,12 +37,12 @@ export const computeOrderPrice = (pricing, data) => {
     return { error: 'กรุณาเลือกแพ็กเกจ หรือรายการพิเศษอย่างน้อย 1 รายการ' };
   }
 
-  // ถุงพลาสติกเพิ่ม
   const bags = toCount(data.plasticBagCount ?? 0, 100);
   if (bags === null) return { error: 'จำนวนถุงไม่ถูกต้อง' };
 
   return {
     total: basePrice + specialTotal + bags * pricing.extraBag,
+    basePrice,
     specialItems,
     plasticBagCount: bags,
     packageName,
