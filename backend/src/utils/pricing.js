@@ -1,4 +1,5 @@
-export const REWARD_DISCOUNT_RATE = 1; //1=แพ็กเกจหลักฟรี 100%
+
+export const REWARD_DISCOUNT_RATE = 1; // 1=แพ็กเกจหลักฟรี 100%
 export const REWARD_STAMPS_REQUIRED = 10; 
 
 const toCount = (v, max) => {
