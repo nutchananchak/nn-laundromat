@@ -13,13 +13,12 @@ dotenv.config();
 
 const otpStore = new Map();
 
-//ฟังก์ชันทำความสะอาดเบอร์โทรศัพท์
 const normalizePhone = (phone) => {
   if (!phone) return '';
   return String(phone).replace(/[^0-9]/g, '').trim();
 };
 
-//สร้าง PromptPay QR Code 
+ 
 export const generatePromptPayQR = async (req, res) => {
   try {
     const { amount } = req.body;
