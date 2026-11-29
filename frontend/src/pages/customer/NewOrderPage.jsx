@@ -219,6 +219,7 @@ export default function NewOrderPage() {
     }
   };
 
+  const REWARD_DISCOUNT_RATE = 1; 
   const currentPkg = packages.find(p => p.id === selectedPackage);
   const basePrice = currentPkg ? currentPkg.price : 0;
   const specialTotal = Object.entries(specialItemCounts).reduce((sum, [id, count]) => {
@@ -226,7 +227,9 @@ export default function NewOrderPage() {
     return sum + (item ? item.price * count : 0);
   }, 0);
   const plasticBagPrice = plasticBagCount * bagUnitPrice;
-  const totalPrice = basePrice + specialTotal + plasticBagPrice;
+  const useReward = Boolean(reorderData.applyRewardDiscount) && Boolean(currentPkg);
+  const rewardDiscount = useReward ? Math.floor(basePrice * REWARD_DISCOUNT_RATE) : 0;
+  const totalPrice = basePrice + specialTotal + plasticBagPrice - rewardDiscount;
 
   const selectedSpecialItems = Object.entries(specialItemCounts)
     .filter(([_, count]) => count > 0)
@@ -294,6 +297,8 @@ export default function NewOrderPage() {
           specialItems: selectedSpecialItems,
           plasticBagCount,
           plasticBagPrice,
+          useReward,
+          rewardDiscount,
           address: displayAddress,
           lat: currentAddress?.lat || null,
           lng: currentAddress?.lng || null,
@@ -704,6 +709,12 @@ export default function NewOrderPage() {
 
         {/* บาร์สรุปราคาและปุ่มยืนยัน */}
         <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-3.5 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] flex flex-col gap-2.5 z-30">
+            {useReward && (
+            <div className="flex items-center justify-between text-xs font-bold text-amber-600">
+              <span>สิทธิ์ซักฟรี (ค่าแพ็กเกจหลัก)</span>
+              <span>-{rewardDiscount.toLocaleString()} บาท</span>
+            </div>
+          )}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-gray-600">
               <ShoppingBag size={16} className="text-[#1d61f2]" />

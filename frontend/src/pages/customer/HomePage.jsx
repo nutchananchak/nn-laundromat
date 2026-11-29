@@ -183,18 +183,24 @@ export default function HomePage() {
     });
   }, [orders, currentUserId]);
 
-  // คำนวณจำนวนออเดอร์ที่ซักสำเร็จแล้วของ User เพื่อสะสมสแตมป์
-  const completedOrderCount = useMemo(() => {
+    // สแตมป์ = ออเดอร์ที่ซักสำเร็จ และ "ไม่ได้ใช้สิทธิ์ฟรี" (ออเดอร์ฟรีไม่ได้สแตมป์)
+  const stampOrderCount = useMemo(() => {
     return userOrders.filter(o => {
       const step = Number(o.statusStep) || 1;
-      return (step >= 7 || o.status === 'completed' || o.isCompleted) && !o.isCancelled && o.status !== 'cancelled';
+      const done = (step >= 7 || o.status === 'completed' || o.isCompleted) && !o.isCancelled && o.status !== 'cancelled';
+      return done && !o.rewardApplied;
     }).length;
   }, [userOrders]);
 
-  const hasHistory = completedOrderCount > 0;
-  const currentStamps = completedOrderCount % 10;
-  const hasFreeReward = hasHistory && currentStamps === 0;
+  // จำนวนสิทธิ์ที่ใช้ไปแล้ว (ออเดอร์ที่ใช้สิทธิ์และไม่ถูกยกเลิก)
+  const rewardUsedCount = useMemo(() => {
+    return userOrders.filter(o => o.rewardApplied && !o.isCancelled && o.status !== 'cancelled').length;
+  }, [userOrders]);
 
+  const hasHistory = stampOrderCount > 0;
+  const hasFreeReward = Math.floor(stampOrderCount / 10) > rewardUsedCount;
+  // ถ้ามีสิทธิ์รออยู่ โชว์เต็ม 10/10 ถ้าใช้สิทธิ์แล้วจะนับใหม่จากส่วนที่เหลือ
+  const currentStamps = hasFreeReward ? 10 : stampOrderCount % 10;
   // ค้นหาออเดอร์ที่กำลังดำเนินอยู่
   const activeOrder = userOrders.find(o => {
     if (o.isCancelled || o.status === 'cancelled') return false;

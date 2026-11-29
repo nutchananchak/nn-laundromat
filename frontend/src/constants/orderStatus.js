@@ -1,14 +1,14 @@
 import { CreditCard, ShieldCheck, Clock, Bike, PackageCheck, Shirt, Truck, CheckCircle2 } from 'lucide-react';
 
 export const ORDER_STATUS = {
-  AWAITING_PAYMENT: 'awaiting_payment',       // รอชำระเงิน
-  PAYMENT_VERIFICATION: 'payment_verification', // ลูกค้าแนบสลิปแล้ว กำลังรอตรวจยอด
-  PENDING: 'pending',                         // ยอดเงินผ่านแล้ว รอไรเดอร์รับงาน
-  ACCEPTED: 'accepted',                       // ไรเดอร์รับงาน กำลังมารับผ้า
-  PICKED_UP: 'picked_up',                     // ไรเดอร์รับผ้าแล้ว กำลังนำส่งร้าน
-  WASHING: 'washing',                         // ร้านกำลังดำเนินการซักอบ
-  OUT_FOR_DELIVERY: 'out_for_delivery',       // ซักเสร็จแล้ว อยู่ระหว่างส่งคืนผ้า
-  COMPLETED: 'completed',                     // ส่งคืนผ้าสำเร็จ
+  AWAITING_PAYMENT: 'awaiting_payment',       //รอชำระเงิน
+  PAYMENT_VERIFICATION: 'payment_verification', //ลูกค้าแนบสลิปแล้ว กำลังรอตรวจยอด
+  PENDING: 'pending',                         // อดเงินผ่านแล้ว รอไรเดอร์รับงาน
+  ACCEPTED: 'accepted',                       //ไรเดอร์รับงาน กำลังมารับผ้า
+  PICKED_UP: 'picked_up',                     //ไรเดอร์รับผ้าแล้ว กำลังนำส่งร้าน
+  WASHING: 'washing',                         //ร้านกำลังดำเนินการซักอบ
+  OUT_FOR_DELIVERY: 'out_for_delivery',       //ซักเสร็จแล้ว อยู่ระหว่างส่งคืนผ้า
+  COMPLETED: 'completed',                     //ส่งคืนผ้าสำเร็จ
 };
 
 export const ORDER_STEPS = [

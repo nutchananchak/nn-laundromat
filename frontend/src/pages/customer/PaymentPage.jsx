@@ -33,6 +33,7 @@ export default function PaymentPage() {
   const orderData = location.state?.order;
   const isRetry = Boolean(location.state?.isRetry || orderData?.paymentRejected);
   const payableAmount = orderData ? (orderData.totalPrice || orderData.price || 0) : 0;
+  const isFree = Boolean(orderData?.useReward) && payableAmount === 0;
 
   useEffect(() => {
     if (!orderData) {
@@ -50,6 +51,8 @@ export default function PaymentPage() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [isQrLoading, setIsQrLoading] = useState(false);
   const [isDownloadingQr, setIsDownloadingQr] = useState(false);
+  const [qrError, setQrError] = useState(false);
+  const [qrReloadKey, setQrReloadKey] = useState(0);
   const qrImageRef = useRef(null);
   const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '' });
 
@@ -76,7 +79,6 @@ export default function PaymentPage() {
         if (cancelled) return;
         if (res?.qrCodeUrl) {
           setQrCodeUrl(res.qrCodeUrl);
-          if (res.bankAccount) setBankAccount(res.bankAccount);
         } else {
           setQrCodeUrl('');
           setQrError(true);
@@ -170,7 +172,7 @@ export default function PaymentPage() {
   //ยืนยันการชำระเงินและบันทึกออเดอร์
   const handleConfirmPayment = async (e) => {
     e.preventDefault();
-    if (!slipImage) {
+    if (!slipImage && !isFree) {
       showAlert('ยังไม่ได้แนบสลิป', 'กรุณาแนบรูปภาพสลิปหลักฐานการโอนเงินก่อนกดยืนยัน');
       return;
     }
@@ -238,6 +240,7 @@ export default function PaymentPage() {
           deliveryTime: orderData.deliveryTime || '',
           specialItems: orderData.specialItems || [],
           plasticBagCount: orderData.plasticBagCount || 0,
+          useReward: Boolean(orderData.useReward),
           totalPrice: payableAmount,
           address: orderData.address || '',
           lat: orderData.lat || null,
@@ -390,6 +393,13 @@ export default function PaymentPage() {
                 </div>
               )}
 
+              {orderData.rewardDiscount > 0 && (
+                <div className="flex justify-between items-center text-[11.5px]">
+                  <span className="text-amber-600 font-bold">สิทธิ์ซักฟรี (แพ็กเกจหลัก)</span>
+                  <span className="text-amber-600 font-bold">-{orderData.rewardDiscount}฿</span>
+                </div>
+              )}
+
               <div className="flex justify-between items-center pt-1 border-t border-slate-100">
                 <span className="text-slate-500 font-medium">รอบเวลาเข้ารับผ้า</span>
                 <span className="text-slate-900 font-bold flex items-center gap-1">
@@ -410,6 +420,8 @@ export default function PaymentPage() {
               </div>
             </div>
           </div>
+
+          {!isFree ? (<>
 
           {/* วิธีชำระเงิน */}
           <div>
@@ -557,6 +569,12 @@ export default function PaymentPage() {
             </label>
           </div>
 
+          </>) : (
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-amber-800 text-xs font-bold text-center">
+              ออเดอร์นี้ใช้สิทธิ์ซักฟรี ไม่ต้องชำระเงินและไม่ต้องแนบสลิป
+            </div>
+          )}
+
           <div className="flex items-center gap-2 px-1 text-xs text-slate-400 font-medium">
             <ShieldCheck size={16} className="text-[#1d61f2] shrink-0" />
             <span>หลักฐานการโอนจะถูกตรวจสอบก่อนจัดส่งไรเดอร์เข้ารับผ้า</span>
@@ -585,7 +603,9 @@ export default function PaymentPage() {
           >
             <FileCheck2 size={18} />
             {isSubmitting 
-              ? 'กำลังส่งหลักฐาน...' 
+              ? 'กำลังส่งข้อมูล...' 
+              : isFree
+              ? 'ยืนยันออเดอร์ซักฟรี'
               : isRetry 
               ? 'ส่งสลิปใหม่เพื่อตรวจสอบอีกครั้ง' 
               : 'ส่งหลักฐานการโอนเงิน'}
