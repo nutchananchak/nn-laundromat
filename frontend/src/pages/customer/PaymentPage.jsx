@@ -50,9 +50,7 @@ export default function PaymentPage() {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [isQrLoading, setIsQrLoading] = useState(false);
   const [isDownloadingQr, setIsDownloadingQr] = useState(false);
-
   const qrImageRef = useRef(null);
-
   const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '' });
 
   const showAlert = (title, message) => {

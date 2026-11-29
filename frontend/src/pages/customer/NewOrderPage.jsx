@@ -30,7 +30,7 @@ export default function NewOrderPage() {
   const [showAddressModal, setShowAddressModal] = useState(false);
   const displayAddress = currentAddress ? `${currentAddress.title} ${currentAddress.detail}` : (reorderData.address || null);
 
-  // ================= 1. ดึง Dynamic Pricing ที่แอดมินบันทึกไว้ =================
+  //ดึง Dynamic Pricing ที่แอดมินบันทึกไว้กรณีปรับโครงสร้างราคา
   const [dynamicPricing, setDynamicPricing] = useState(null);
 
    useEffect(() => {
@@ -184,7 +184,7 @@ export default function NewOrderPage() {
     });
   };
 
-  // บีบอัดรูปถ่ายภาพตะกร้าผ้าลง Canvas ป้องกันภาพ Base64 ใหญ่เกินโควตา
+  
   const handleImageFile = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -192,7 +192,7 @@ export default function NewOrderPage() {
       reader.onload = (event) => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = 800; // จำกัดความกว้าง/ยาวสูงสุด 800px
+          const maxDim = 800; 
           let width = img.width;
           let height = img.height;
 
@@ -209,8 +209,7 @@ export default function NewOrderPage() {
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-          
-          // บีบอัดคุณภาพเป็น jpeg 0.7 ทำให้ไฟล์เหลือเพียง ~100-200 KB
+        
           const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
           setBasketImage(compressedDataUrl);
         };
@@ -226,7 +225,6 @@ export default function NewOrderPage() {
     const item = currentSpecialOptions.find(opt => opt.id === id);
     return sum + (item ? item.price * count : 0);
   }, 0);
-
   const plasticBagPrice = plasticBagCount * bagUnitPrice;
   const totalPrice = basePrice + specialTotal + plasticBagPrice;
 
@@ -355,8 +353,7 @@ export default function NewOrderPage() {
 
         {/* ส่วนเนื้อหา Scrollable */}
         <div className="flex-1 overflow-y-auto px-6 py-6 pb-32 flex flex-col gap-6">
-          
-          {/* 1. สถานที่รับ-ส่งผ้า */}
+          {/* สถานที่รับ-ส่งผ้า */}
           <div>
             <label className="block text-sm font-semibold text-gray-900 mb-2">สถานที่รับ-ส่งผ้า</label>
             <div className={`p-4 rounded-2xl border flex items-start gap-3 shadow-xs transition ${
@@ -381,7 +378,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 2. เลือกแพ็กเกจหลัก */}
+          {/* เลือกแพ็กเกจหลัก */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">
@@ -425,7 +422,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 3. ความต้องการพิเศษ (แยกชิ้น) */}
+          {/* ความต้องการพิเศษ (แยกชิ้น) */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">
@@ -483,7 +480,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 3.1 ตัวเลือกรับถุงพลาสติกใส่ผ้า */}
+          {/* ตัวเลือกรับถุงพลาสติกใส่ผ้า */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">
@@ -527,7 +524,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 4. รอบเวลารับผ้า */}
+          {/* รอบเวลารับผ้า */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">รอบเวลารับผ้า</label>
@@ -562,7 +559,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 5. รอบเวลาส่งผ้าคืน */}
+          {/* รอบเวลาส่งผ้าคืน */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">รอบเวลาส่งผ้าคืน</label>
@@ -597,7 +594,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 6. ถ่ายรูปตะกร้าผ้า */}
+          {/* ถ่ายรูปตะกร้าผ้า */}
           <div>
             <label className="block text-sm font-bold text-gray-900 mb-1">รูปถ่ายตะกร้าผ้า / จุดวางผ้า</label>
             <p className="text-xs text-gray-500 mb-2.5">เลือกถ่ายจากกล้องหรืออัปโหลดภาพเพื่อให้ไรเดอร์หาจุดรับผ้าได้ถูกต้อง</p>
@@ -663,7 +660,7 @@ export default function NewOrderPage() {
             )}
           </div>
 
-          {/* 7. หมายเหตุ */}
+          {/* หมายเหตุ */}
           <div>
             <label className="block text-sm font-bold text-gray-900 mb-2">หมายเหตุถึงพนักงาน (ถ้ามี)</label>
             <div className="bg-white p-3.5 rounded-2xl border border-gray-100 flex items-start gap-2.5 shadow-sm">
@@ -677,7 +674,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* 8. ยอมรับเงื่อนไข */}
+          {/* ยอมรับเงื่อนไข */}
           <div 
             onClick={() => setAgreed(!agreed)}
             className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center gap-3.5 shadow-xs ${

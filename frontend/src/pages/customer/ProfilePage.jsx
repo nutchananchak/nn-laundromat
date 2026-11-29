@@ -35,12 +35,11 @@ import BottomNav from '../../components/layout/BottomNav';
 import { useApp } from '../../context/AppContext';
 import { updateProfileApi, requestOtpApi, verifyOtpApi } from '../../api/auth';
 
+//google maps api
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const STORE_COORDS = { lat: 13.709648150061998, lng: 100.62401489583843 };
 const MAX_DELIVERY_RADIUS_KM = 3.0;
-
 const libraries = ['places'];
-
 const calculateDistanceKm = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
   const dLat = (lat2 - lat1) * (Math.PI / 180);
@@ -128,21 +127,17 @@ export default function ProfilePage() {
   const [editingAddressId, setEditingAddressId] = useState(null);
   const [addressTitle, setAddressTitle] = useState('');
   const [addressDetail, setAddressDetail] = useState('');
-
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
-
   const [addressCoords, setAddressCoords] = useState(null);
   const [distanceFromStore, setDistanceFromStore] = useState(0);
   const [isWithinRange, setIsWithinRange] = useState(true);
   const [mapType, setMapType] = useState('roadmap');
   const [isLocating, setIsLocating] = useState(false);
   const [isMapReady, setIsMapReady] = useState(false);
-
   const mapRef = useRef(null);
-
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportTopic, setReportTopic] = useState('order_issue');
   const [reportDetail, setReportDetail] = useState('');
