@@ -21,7 +21,7 @@ const getNextRunningOrderId = async (connection) => {
   return `NN-${String(nextNum).padStart(6, '0')}`;
 };
 
-// 1. ดึงรายการออเดอร์ทั้งหมด
+//ดึงรายการออเดอร์ทั้งหมด
 export const getOrders = async (req, res) => {
   try {
         const { userId } = req.query;
@@ -30,11 +30,9 @@ export const getOrders = async (req, res) => {
     const conditions = [];
 
     if (req.user.role === 'customer') {
-      // ลูกค้าเห็นเฉพาะออเดอร์ของตัวเอง ไม่ว่าหน้าเว็บจะขออะไรมา
       conditions.push('o.customer_phone = ?');
       params.push(req.user.phone);
     } else if (req.user.role === 'rider') {
-      // ไรเดอร์เห็นเฉพาะงานที่มอบหมายให้ตัวเอง
       conditions.push('(o.pickup_rider_id = ? OR o.delivery_rider_id = ?)');
       params.push(req.user.id, req.user.id);
     } else if (userId) {
@@ -43,7 +41,6 @@ export const getOrders = async (req, res) => {
     }
 
     const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-
     const [rows] = await pool.query(`
       SELECT
         o.order_id AS id,
@@ -87,7 +84,6 @@ export const getOrders = async (req, res) => {
       ORDER BY o.created_at_ts DESC, o.order_id DESC
     `, params);
 
-    // ดึงรูปหลักฐานและรายการพิเศษของทุกออเดอร์ "ครั้งเดียว" แทนที่จะวนยิงทีละออเดอร์
     const ids = rows.map(r => r.id);
     const photosByOrder = {};
     const itemsByOrder = {};
@@ -186,7 +182,7 @@ export const getOrders = async (req, res) => {
   }
 };
 
-// 2. สร้างคำสั่งซื้อใหม่
+//สร้างคำสั่งซื้อใหม่
 export const createOrder = async (req, res) => {
   const connection = await pool.getConnection();
   try {
@@ -209,7 +205,7 @@ export const createOrder = async (req, res) => {
           return res.status(400).json({ message: priced.error });
         }
 
-        // ตรวจสิทธิ์ซักฟรี: ทุก 10 ออเดอร์ที่ซักสำเร็จ (ไม่นับออเดอร์ที่ใช้สิทธิ์) ได้ 1 สิทธิ์
+        //ตรวจสิทธิ์ซักฟรี: ทุก 10 ออเดอร์ที่ซักสำเร็จ (ไม่นับออเดอร์ที่ใช้สิทธิ์) ได้ 1 สิทธิ์
         rewardDiscount = 0;
         if (data.useReward) {
           if (!data.packageId) {
@@ -249,7 +245,6 @@ export const createOrder = async (req, res) => {
         data.specialItems = priced.specialItems;
         data.plasticBagCount = priced.plasticBagCount;
 
-    // ใช้ข้อมูลจากบัญชีที่ล็อกอิน ไม่เชื่อชื่อ/เบอร์ที่หน้าเว็บส่งมา และไม่สร้างลูกค้าอัตโนมัติอีก
     const [me] = await connection.query(
       'SELECT customer_id, name, phone_number FROM Customer WHERE customer_id = ?',
       [req.user.id]
@@ -269,7 +264,7 @@ export const createOrder = async (req, res) => {
     );
     const orderId = await getNextRunningOrderId(connection);
 
-    // 2. ตรวจสอบ Service_Type
+    //ตรวจสอบ Service_Type
     const [services] = await connection.query(
       'SELECT service_id, name FROM Service_Type WHERE name LIKE ? LIMIT 1',
       [`%${data.serviceName || 'ซัก อบ พับ'}%`]
@@ -277,7 +272,7 @@ export const createOrder = async (req, res) => {
     const serviceId = services.length > 0 ? services[0].service_id : 'wash_dry_fold';
     const actualServiceName = services.length > 0 ? services[0].name : (data.serviceName || 'ซัก อบ พับ');
 
-    // 3. บันทึกลงตาราง Order
+    //บันทึกลงตาราง Order
     const insertOrderSql = `
       INSERT INTO \`Order\` (
         order_id, customer_id, customer_name, customer_phone,
@@ -291,7 +286,7 @@ export const createOrder = async (req, res) => {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
-    // รูปจุดวางผ้าของลูกค้าตอนสั่งซื้อ
+    //รูปจุดวางผ้าของลูกค้าตอนสั่งซื้อ
     const customerBasketPhoto = data.customerBasketImage || data.basketImage || data.riderBasketImage || null;
 
     await connection.query(insertOrderSql, [
@@ -310,7 +305,7 @@ export const createOrder = async (req, res) => {
       Number(data.totalPrice || 0),
       Number(data.plasticBagCount || 0),
       data.note || '',
-      null, // rider_basket_image ยังเป็น null รอไรเดอร์ถ่าย
+      null, 
       'pending',
       1,
       'รอตรวจสอบสลิป',
@@ -320,13 +315,12 @@ export const createOrder = async (req, res) => {
       data.createdAt || new Date().toLocaleString('th-TH')
     ]);
 
-    // บันทึกรูปถ่ายจุดวางผ้าของลูกค้าลง Evidence_Photo เป็น 'customer_basket' (หรือ 'pickup' ถ้า schema บังคับ)
+    
     if (customerBasketPhoto) {
       await connection.query(
         'INSERT INTO Evidence_Photo (order_id, photo_type, photo_url) VALUES (?, ?, ?)',
         [orderId, 'customer_basket', customerBasketPhoto]
       ).catch(async () => {
-        // Fallback หาก Database ยังเป็น ENUM ตัวเก่า
         await connection.query(
           'INSERT INTO Evidence_Photo (order_id, photo_type, photo_url) VALUES (?, ?, ?)',
           [orderId, 'pickup', customerBasketPhoto]
@@ -334,7 +328,7 @@ export const createOrder = async (req, res) => {
       });
     }
 
-    // 4. บันทึกหลักฐานสลิปลงตาราง Payment
+    //บันทึกหลักฐานสลิปลงตาราง Payment
     if (data.slipImage) {
       const insertPaymentSql = `
         INSERT INTO Payment (order_id, method, amount, slip_image, is_verified, is_rejected)
@@ -350,7 +344,7 @@ export const createOrder = async (req, res) => {
       ]);
     }
 
-    // 5. บันทึกรายการพิเศษ Order_Special_Items
+    //บันทึกรายการพิเศษ Order_Special_Items
     if (data.specialItems && Array.isArray(data.specialItems) && data.specialItems.length > 0) {
       for (const item of data.specialItems) {
         await connection.query(
@@ -407,10 +401,8 @@ const authorizeOrderUpdate = async (connection, user, id, rawBody) => {
   const o = rows[0];
   const body = rawBody || {};
 
-  // แอดมิน: ทำได้ทุกอย่าง
   if (user.role === 'admin') return { body };
 
-  // ไรเดอร์: แก้ได้เฉพาะงานของตัวเอง และเฉพาะความคืบหน้างาน/รูปหลักฐาน
   if (user.role === 'rider') {
     if (o.pickup_rider_id !== user.id && o.delivery_rider_id !== user.id) {
       return { status: 403, error: 'ออเดอร์นี้ไม่ได้มอบหมายให้คุณ' };
@@ -427,7 +419,7 @@ const authorizeOrderUpdate = async (connection, user, id, rawBody) => {
     return { body: clean };
   }
 
-  // ลูกค้า: ได้แค่ "ยกเลิกก่อนไรเดอร์รับ" หรือ "ส่งสลิปใหม่เมื่อสลิปไม่ผ่าน" เฉพาะออเดอร์ตัวเอง
+  
   if (o.customer_phone !== user.phone) return { status: 403, error: 'ไม่ใช่ออเดอร์ของคุณ' };
 
   if (body.status === 'cancelled') {
@@ -456,7 +448,7 @@ const authorizeOrderUpdate = async (connection, user, id, rawBody) => {
   return { status: 403, error: 'ไม่มีสิทธิ์ทำรายการนี้' };
 };
 
-// 3. อัปเดตสถานะออเดอร์
+//อัปเดตสถานะออเดอร์
 export const updateOrderStatus = async (req, res) => {
   const connection = await pool.getConnection();
   try {
@@ -479,7 +471,7 @@ export const updateOrderStatus = async (req, res) => {
     const orderFields = [];
     const orderValues = [];
 
-    // อัปเดตสถานะการชำระเงิน
+    //อัปเดตสถานะการชำระเงิน
     if (body.paymentVerified !== undefined) {
       orderFields.push('payment_verified = ?');
       orderValues.push(Boolean(body.paymentVerified));
@@ -502,7 +494,7 @@ export const updateOrderStatus = async (req, res) => {
       );
     }
 
-    // อัปเดตสลิปใหม่
+    //อัปเดตสลิปใหม่
     if (body.slipImage) {
       await connection.query(
         'UPDATE Payment SET slip_image = ?, is_rejected = FALSE, reject_reason = NULL WHERE order_id = ?',
@@ -510,7 +502,6 @@ export const updateOrderStatus = async (req, res) => {
       );
     }
 
-    // รูปถ่ายจุดรับผ้าที่ไรเดอร์ถ่าย (บันทึกลง rider_basket_image ใน Order)
     const riderCapturedPickup = body.riderPickupImage || (Number(body.statusStep) >= 4 ? body.riderBasketImage : null);
     if (riderCapturedPickup) {
       orderFields.push('rider_basket_image = ?');
@@ -527,7 +518,7 @@ export const updateOrderStatus = async (req, res) => {
       });
     }
 
-    // รูปส่งมอบผ้าคืนสำเร็จ
+    //รูปส่งมอบผ้าคืนสำเร็จ
     if (body.proofImage || body.riderDeliveryImage) {
       const deliveryImg = body.proofImage || body.riderDeliveryImage;
       orderFields.push('proof_image = ?');
@@ -539,7 +530,7 @@ export const updateOrderStatus = async (req, res) => {
       );
     }
 
-    // อัปเดตสถานะทั่วไป
+    //อัปเดตสถานะทั่วไป
     if (body.statusStep !== undefined) { orderFields.push('status_step = ?'); orderValues.push(Number(body.statusStep)); }
     if (body.statusTitle !== undefined) { orderFields.push('status_title = ?'); orderValues.push(body.statusTitle); }
     if (body.status !== undefined) { orderFields.push('status = ?'); orderValues.push(body.status); }
@@ -548,7 +539,7 @@ export const updateOrderStatus = async (req, res) => {
     if (body.cancelledAt !== undefined) { orderFields.push('cancelled_at = ?'); orderValues.push(body.cancelledAt); }
     if (body.deliveredAt !== undefined) { orderFields.push('delivered_at = ?'); orderValues.push(String(body.deliveredAt)); }
 
-    // มอบหมายไรเดอร์
+    //มอบหมายไรเดอร์
     if (body.rider && body.rider.id) {
       orderFields.push('pickup_rider_id = ?', 'delivery_rider_id = ?');
       orderValues.push(String(body.rider.id), String(body.rider.id));
