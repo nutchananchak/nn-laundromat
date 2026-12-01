@@ -346,7 +346,7 @@ const DashboardPage = () => {
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
-    // จัดการไรเดอร์ (เก็บในฐานข้อมูลกลาง)
+    //จัดการไรเดอร์ 
   const [riderList, setRiderList] = useState([]);
 
   const loadRiders = async () => {
@@ -473,7 +473,6 @@ const DashboardPage = () => {
 
   // ปรับโครงสร้างราคา
   const [pricing, setPricing] = useState(defaultPricing);
-
   const handlePriceChange = (category, id, newPrice) => {
     setPricing(prev => {
       if (category === 'extraBag') {
