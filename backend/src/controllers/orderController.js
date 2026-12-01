@@ -185,6 +185,7 @@ export const getOrders = async (req, res) => {
 //สร้างคำสั่งซื้อใหม่
 export const createOrder = async (req, res) => {
   const connection = await pool.getConnection();
+  let rewardDiscount = 0; 
   try {
     await connection.beginTransaction();
 

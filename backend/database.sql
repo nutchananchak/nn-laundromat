@@ -192,7 +192,7 @@ INSERT IGNORE INTO Service_Pricing (pricing_id, category, name, price, unit, des
 INSERT IGNORE INTO Rider (rider_id, name, phone_number, password, status) VALUES
 ('RD-01', 'วรรณา สีดา', '0942855891', 'rider1', 'active'),
 ('RD-02', 'วันดี ทองอ่อน', '0831887742', 'rider2', 'active'),
-('RD-03', 'สตาร์ วินเพียว', '0840788915', 'rider3', 'inactive');
+('RD-03', 'สตาร์ วินเพียว', '0840788915', 'rider3', 'active');
 
 INSERT IGNORE INTO Admin (admin_id, username, name, password) VALUES
 ('ADM-01', 'admin@nnlaundromat.com', 'ฝ่ายปฏิบัติการกลาง', 'admin123'),
