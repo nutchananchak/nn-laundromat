@@ -2,3 +2,9 @@
 node_modules/
 import-db.js
 migrate-images-to-cloudinary.js
+q.js
+qv.js
+show-db.js
+run-migration-*.js
+reset-customer-password.js
+check-last-order.js
