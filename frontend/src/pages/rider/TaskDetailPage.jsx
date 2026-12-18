@@ -121,7 +121,7 @@ export default function TaskDetailPage() {
     );
   }
 
-  // รูปจุดวางผ้าที่ลูกค้าถ่ายไว้ตอนสั่งซื้อ
+ 
   const customerBasketImage = order.customerBasketImage || order.customerBasketPhoto || (Number(order.statusStep) <= 3 ? (order.riderBasketImage || order.basketImage) : null);
 
   const targetCoords = (order.lat && order.lng) 
@@ -148,7 +148,7 @@ export default function TaskDetailPage() {
     }
   };
 
-  // บีบอัดรูปถ่ายของไรเดอร์ผ่าน Canvas
+ 
   const handleImageCapture = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -192,7 +192,7 @@ export default function TaskDetailPage() {
     triggerToast('ลบรูปถ่ายเรียบร้อยแล้ว', 'info');
   };
 
-  // เลื่อนสถานะงาน บันทึกลง MySQL ตรงๆ
+ 
   const handleAdvanceStep = async (nextStep, nextTitle) => {
     const now = new Date();
     const d = new Intl.DateTimeFormat('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }).format(now);
@@ -299,7 +299,7 @@ export default function TaskDetailPage() {
         boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
       }}>
 
-        {/* Floating Toast */}
+       
         {toast.show && (
           <div className="absolute top-4 left-4 right-4 z-50 animate-in slide-in-from-top duration-200">
             <div className={`p-3 rounded-2xl shadow-xl border flex items-center gap-3 backdrop-blur-md text-white ${
@@ -317,7 +317,7 @@ export default function TaskDetailPage() {
           </div>
         )}
 
-        {/* Header */}
+       
         <div style={{
           background: 'linear-gradient(135deg, #1d61f2 0%, #174ec2 100%)',
           color: '#ffffff',
@@ -337,10 +337,8 @@ export default function TaskDetailPage() {
           <div className="w-8" />
         </div>
 
-        {/* Content Body */}
+        
         <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3.5 pb-32">
-          
-          {/* การ์ดสถานะงาน */}
           <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
               <span className="text-[11px] text-gray-400 block font-medium">สถานะออเดอร์</span>
@@ -353,7 +351,7 @@ export default function TaskDetailPage() {
             </span>
           </div>
 
-          {/* ข้อมูลลูกค้า */}
+    
           <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-3">
             <div className="flex items-center justify-between border-b border-gray-100 pb-2.5">
               <div>
@@ -391,7 +389,7 @@ export default function TaskDetailPage() {
             )}
           </div>
 
-          {/* รายละเอียดออเดอร์ */}
+         
           <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-3">
             <div className="border-b border-gray-100 pb-2">
               <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
@@ -432,7 +430,7 @@ export default function TaskDetailPage() {
             </div>
           </div>
 
-          {/* แผนที่ตำแหน่งลูกค้า */}
+        
           <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
@@ -491,7 +489,7 @@ export default function TaskDetailPage() {
             </button>
           </div>
 
-          {/* รูปถ่ายจุดวางผ้าจากลูกค้าตอนสั่งซื้อ */}
+          
           <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
@@ -517,7 +515,7 @@ export default function TaskDetailPage() {
             )}
           </div>
           
-          {/* อัปโหลดรูปถ่ายหน้างานจากไรเดอร์ */}
+          
           <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
@@ -578,7 +576,7 @@ export default function TaskDetailPage() {
           </div>
         </div>
 
-        {/* Footer Actions */}
+    
         <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-gray-100 flex flex-col gap-2 z-20 shadow-lg">
           {Number(order.statusStep) === 3 && (
             <button

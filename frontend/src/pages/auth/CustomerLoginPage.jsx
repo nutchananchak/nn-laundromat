@@ -139,7 +139,6 @@ const CustomerLoginPage = () => {
       const serverMessage = err.response?.data?.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ กรุณาลองใหม่อีกครั้ง';
       setErrorMessage(serverMessage);
 
-      // ถ้าเป็น 404 แสดงว่ายังไม่เคยสมัครสมาชิก
       if (err.response?.status === 404 || serverMessage.includes('สมัครสมาชิก')) {
         setIsNotRegistered(true);
       }

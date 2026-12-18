@@ -24,7 +24,6 @@ export default function NotificationPage() {
   const navigate = useNavigate();
   const { orders, setOrders, userProfile } = useApp ? useApp() : {};
   const [notifications, setNotifications] = useState([]);
-
   const currentUserId = String(userProfile?.phone || userProfile?.id || userProfile?.email || '').trim();
 
   const getThaiNow = () => {
@@ -58,7 +57,6 @@ export default function NotificationPage() {
       const timestampNow = getThaiNow();
       const newNotices = [...stored];
 
-      // 1. สร้างการแจ้งเตือนเฉพาะเมื่อมี User ล็อกอินอยู่เท่านั้น
       if (currentUserId) {
         const myOrders = liveOrders.filter(o => {
           const orderOwner = String(o.customerPhone || o.userPhone || o.userId || o.customerId || '').trim();
@@ -68,7 +66,6 @@ export default function NotificationPage() {
         myOrders.forEach(o => {
           const step = Number(o.statusStep) || 1;
 
-          // สลิปไม่ผ่าน (Reject)
           if (o.paymentRejected && !newNotices.some(n => n.uniqueKey === `slip_rejected_${o.id}`)) {
             newNotices.unshift({
               id: Date.now() + Math.random(),
@@ -83,7 +80,7 @@ export default function NotificationPage() {
             });
           }
 
-          // ส่งผ้าสำเร็จ
+          
           if ((step >= 7 || o.status === 'completed') && !newNotices.some(n => n.uniqueKey === `completed_${o.id}`)) {
             newNotices.unshift({
               id: Date.now() + Math.random(),
@@ -98,7 +95,7 @@ export default function NotificationPage() {
             });
           }
 
-          // ยกเลิกออเดอร์
+        
           if ((o.isCancelled || o.status === 'cancelled') && !newNotices.some(n => n.uniqueKey === `cancelled_${o.id}`)) {
             newNotices.unshift({
               id: Date.now() + Math.random(),
@@ -113,7 +110,7 @@ export default function NotificationPage() {
             });
           }
 
-          // ไรเดอร์รับผ้าเข้าสู่ร้าน
+         
           if (step >= 4 && !newNotices.some(n => n.uniqueKey === `picked_up_${o.id}`)) {
             newNotices.unshift({
               id: Date.now() + Math.random(),
@@ -128,7 +125,7 @@ export default function NotificationPage() {
             });
           }
 
-          // กำลังนำส่งคืน
+          
           if (step >= 6 && step < 7 && !newNotices.some(n => n.uniqueKey === `delivering_${o.id}`)) {
             newNotices.unshift({
               id: Date.now() + Math.random(),
@@ -145,7 +142,7 @@ export default function NotificationPage() {
         });
       }
 
-      // ประกาศร้านปิดฉุกเฉิน
+    
       let isStoreClosedByAdmin = false;
          try {
            const s = await fetchSettings();
@@ -164,9 +161,7 @@ export default function NotificationPage() {
         });
       }
 
-      // 2. กรองแสดงผล
-      // หากยังไม่ได้ล็อกอิน: แสดงเฉพาะประกาศร้าน (ไม่มี userId และไม่มี orderId)
-      // หากล็อกอินแล้ว: แสดงประกาศร้าน + แจ้งเตือนของ userId ตัวเอง
+    
       const filteredForCurrentUser = newNotices.filter(n => {
         const isSystemAnnouncement = !n.userId && !n.customerPhone && !n.orderId;
         if (!currentUserId) {
@@ -288,7 +283,7 @@ export default function NotificationPage() {
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       }} className="font-body text-base">
 
-        {/* Header */}
+  
         <div 
           style={{
             background: 'linear-gradient(135deg, #1d61f2 0%, #1045b8 100%)',
@@ -313,7 +308,7 @@ export default function NotificationPage() {
           )}
         </div>
 
-        {/* รายการแจ้งเตือน */}
+      
         <div className="flex-1 overflow-y-auto p-4 pb-28 flex flex-col gap-3">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-28 text-center text-slate-400 gap-3">

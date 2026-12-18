@@ -48,15 +48,10 @@ export default function HomePage() {
 
   const [showAddressPicker, setShowAddressPicker] = useState(false);
   const [selectedService, setSelectedService] = useState('wash_dry_fold');
-
   const [isStoreOpen, setIsStoreOpen] = useState(true);
   const [closedDates, setClosedDates] = useState([]);
   const [bannerIndex, setBannerIndex] = useState(0);
-
-  // State ตรวจสอบว่ามีข้อความแจ้งเตือนที่ยังไม่ได้อ่านหรือไม่
   const [hasUnreadNotices, setHasUnreadNotices] = useState(false);
-
-  // State เก็บรายการออเดอร์ที่สำเร็จแล้วและลูกค้าเคยกดเข้าไปดูใบเสร็จแล้ว
   const [viewedCompletedIds, setViewedCompletedIds] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem('viewed_completed_orders') || '[]');
@@ -65,10 +60,9 @@ export default function HomePage() {
     }
   });
 
-  // State สำหรับ Modal ยกเลิกออเดอร์
+ 
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelReason, setCancelReason] = useState('เปลี่ยนใจ / ไม่สะดวกช่วงเวลานี้');
-
   const cancelReasonsList = [
     'เปลี่ยนใจ / ไม่สะดวกช่วงเวลานี้',
     'ต้องการเปลี่ยนที่อยู่รับ-ส่งผ้า',
@@ -78,7 +72,6 @@ export default function HomePage() {
 
   const currentUserId = String(userProfile?.phone || userProfile?.id || userProfile?.email || '').trim();
 
-  // 1. ดึงข้อมูลออเดอร์ล่าสุดจาก MySQL
   useEffect(() => {
     const loadRealtimeOrders = async () => {
       try {
@@ -105,7 +98,6 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
-  // 2. ดึงสถานะร้าน วันหยุด และเช็กสถานะการแจ้งเตือน
   useEffect(() => {
     const loadStoreSettings = async () => {
        try {
@@ -122,7 +114,6 @@ export default function HomePage() {
    }, []);
 
 
-  // ตรวจสอบการแจ้งเตือนที่ยังไม่ได้อ่าน
   useEffect(() => {
     const checkUnreadNotices = () => {
       if (!currentUserId) {
@@ -175,7 +166,7 @@ export default function HomePage() {
     return timestamp;
   };
 
-  // แยก Order ตาม User
+
   const userOrders = useMemo(() => {
     return (orders || []).filter(o => {
       const orderOwner = String(o.customerPhone || o.userPhone || o.userId || o.customerId || '').trim();
@@ -183,7 +174,7 @@ export default function HomePage() {
     });
   }, [orders, currentUserId]);
 
-    // สแตมป์ = ออเดอร์ที่ซักสำเร็จ และ "ไม่ได้ใช้สิทธิ์ฟรี" (ออเดอร์ฟรีไม่ได้สแตมป์)
+   
   const stampOrderCount = useMemo(() => {
     return userOrders.filter(o => {
       const step = Number(o.statusStep) || 1;
@@ -192,16 +183,14 @@ export default function HomePage() {
     }).length;
   }, [userOrders]);
 
-  // จำนวนสิทธิ์ที่ใช้ไปแล้ว (ออเดอร์ที่ใช้สิทธิ์และไม่ถูกยกเลิก)
+ 
   const rewardUsedCount = useMemo(() => {
     return userOrders.filter(o => o.rewardApplied && !o.isCancelled && o.status !== 'cancelled').length;
   }, [userOrders]);
 
   const hasHistory = stampOrderCount > 0;
   const hasFreeReward = Math.floor(stampOrderCount / 10) > rewardUsedCount;
-  // ถ้ามีสิทธิ์รออยู่ โชว์เต็ม 10/10 ถ้าใช้สิทธิ์แล้วจะนับใหม่จากส่วนที่เหลือ
   const currentStamps = hasFreeReward ? 10 : stampOrderCount % 10;
-  // ค้นหาออเดอร์ที่กำลังดำเนินอยู่
   const activeOrder = userOrders.find(o => {
     if (o.isCancelled || o.status === 'cancelled') return false;
     const step = Number(o.statusStep) || 1;
@@ -408,7 +397,7 @@ export default function HomePage() {
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       }} className="font-body text-base">
 
-        {/* 1. Top Bar */}
+    
         <div 
           style={{
             background: 'linear-gradient(135deg, #1d61f2 0%, #1045b8 100%)',
@@ -463,10 +452,10 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 2. Scrollable Content Body */}
+    
         <div className="flex-1 overflow-y-auto px-6 py-5 pb-28 flex flex-col gap-4">
 
-          {/* ป้ายแจ้งเตือนสลิปไม่ผ่าน */}
+        
           {isSlipRejected && (
             <div className="bg-gradient-to-br from-red-50 to-rose-50 border border-red-200 rounded-3xl p-5 shadow-lg shadow-red-500/10 flex flex-col gap-3.5 animate-in slide-in-from-top-2 duration-300">
               <div className="flex items-start gap-3.5">
@@ -500,7 +489,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* การ์ดทักทาย & เวลาบริการ */}
+        
           <div className="bg-gradient-to-br from-[#1d61f2] to-[#1447b8] rounded-3xl p-5 text-white shadow-lg shadow-blue-600/15 flex items-center justify-between">
             <div>
               <span className="text-xs text-blue-200 font-medium block">ยินดีต้อนรับ, </span>
@@ -517,7 +506,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* ป้ายแจ้งเตือนร้านปิดชั่วคราว */}
+      
           {!isStoreOpen && (
             <div className="p-4 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200/90 rounded-3xl flex items-center gap-3.5 shadow-sm">
               <div className="w-10 h-10 rounded-2xl bg-red-500 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -532,7 +521,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* ป้ายแจ้งเตือนวันนี้เป็นวันหยุด */}
+       
           {isTodayClosed && isStoreOpen && (
             <div className="p-4 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200/90 rounded-3xl flex items-center gap-3.5 shadow-sm">
               <div className="w-10 h-10 rounded-2xl bg-red-500 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -547,7 +536,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* แจ้งเตือนวันหยุดล่วงหน้า */}
+      
           {isTomorrowClosed && isStoreOpen && (
             <div className="p-4 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-3xl flex items-center gap-3.5 shadow-sm">
               <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -562,7 +551,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* ส่วนแสดงสถานะผ้า */}
+     
           {hasOngoingOrder ? (
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -598,7 +587,7 @@ export default function HomePage() {
                     </span>
                   </div>
 
-                  {/* แถบ Progress Bar 7 ขั้นตอน */}
+                
                   <div className="flex items-start justify-between relative mt-2 px-1">
                     <div className="absolute top-4 left-4 right-4 h-1 bg-slate-100 -z-0">
                       <div 
@@ -665,10 +654,9 @@ export default function HomePage() {
               </div>
             </div>
           ) : (
-            /* Smart Banner */
+          
             <div className="bg-white p-4.5 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-between min-h-[195px] transition-all">
 
-              {/* สไลด์ 0: การ์ดสะสมแต้ม */}
               {hasHistory && bannerIndex === 0 && (
                 <div className="w-full flex flex-col justify-between h-full animate-in fade-in duration-300">
                   <div className="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -742,7 +730,7 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* สไลด์: ส่งผ้าง่ายๆ ใน 3 ขั้นตอน */}
+             
               {((!hasHistory && bannerIndex === 0) || (hasHistory && bannerIndex === 1)) && (
                 <div className="w-full animate-in fade-in duration-300">
                   <div className="flex items-center gap-2.5 mb-3">
@@ -783,7 +771,7 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* สไลด์: มาตรฐานความสะอาด */}
+            
               {((!hasHistory && bannerIndex === 1) || (hasHistory && bannerIndex === 2)) && (
                 <div className="w-full animate-in fade-in duration-300">
                   <div className="flex items-center gap-2.5 mb-3">
@@ -818,7 +806,7 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* สไลด์: Same-Day Delivery */}
+        
               {((!hasHistory && bannerIndex === 2) || (hasHistory && bannerIndex === 3)) && (
                 <div className="w-full animate-in fade-in duration-300">
                   <div className="flex items-center gap-2.5 mb-3">
@@ -848,7 +836,7 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* จุดเลื่อนสไลด์ (Dots Indicators) */}
+            
               <div className="flex items-center justify-center gap-1.5 pt-2 mt-1 border-t border-slate-100">
                 {Array.from({ length: totalBanners }).map((_, idx) => (
                   <button
@@ -864,7 +852,7 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* เลือกแพ็กเกจบริการ */}
+        
           <div>
             <span className="font-bold text-base text-slate-800 block mb-3">เลือกแพ็กเกจบริการ</span>
 
@@ -909,7 +897,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* ปุ่มจองบริการ */}
+      
           <button
             type="button"
             onClick={() => handleBookService(false)}
@@ -929,7 +917,7 @@ export default function HomePage() {
 
         </div>
 
-        {/* Modal ยืนยันการยกเลิกออเดอร์ */}
+      
         {showCancelModal && (
           <div className="absolute inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
             <div className="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col gap-4 animate-in zoom-in-95 duration-150 border border-slate-100">
@@ -1000,7 +988,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Modal เลือกที่อยู่ */}
+     
         {showAddressPicker && (
           <div className="absolute inset-0 bg-slate-900/50 z-50 flex items-end justify-center backdrop-blur-xs">
             <div className="bg-white w-full max-w-[430px] rounded-t-3xl p-5 shadow-2xl flex flex-col gap-4 animate-in slide-in-from-bottom duration-200">
@@ -1062,7 +1050,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* 3. BottomNav (วางเป็นลูกตรงๆ ของ Frame นอกสุดแบบเดียวกับ ProfilePage) */}
+    
         <BottomNav />
       </div>
     </div>

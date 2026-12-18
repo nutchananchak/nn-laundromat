@@ -43,7 +43,6 @@ import { useApp } from '../../context/AppContext';
 import { fetchOrders, updateOrder } from '../../api/order';
 import { fetchSettings, saveSettings, fetchRidersApi, createRiderApi, updateRiderApi, deleteRiderApi } from '../../api/settings';
 
-// โลโก้ร้าน N&N Laundromat
 const BrandLogo = ({ size = 48 }) => (
   <svg 
     viewBox="0 0 120 120" 
@@ -345,8 +344,6 @@ const DashboardPage = () => {
   const [chartViewMode, setChartViewMode] = useState('daily');
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-
-    //จัดการไรเดอร์ 
   const [riderList, setRiderList] = useState([]);
 
   const loadRiders = async () => {
@@ -408,8 +405,6 @@ const DashboardPage = () => {
   };
 
   const activeRiders = useMemo(() => riderList.filter(r => r.status === 'active'), [riderList]);
-
-  // สถิติไรเดอร์
   const [riderFilterPeriod, setRiderFilterPeriod] = useState('weekly');
   const [riderFilterMonth, setRiderFilterMonth] = useState(new Date().getMonth());
   const [riderFilterYear, setRiderFilterYear] = useState(new Date().getFullYear());
@@ -471,7 +466,6 @@ const DashboardPage = () => {
     });
   }, [riderList, orders, riderFilterPeriod, riderFilterMonth, riderFilterYear]);
 
-  // ปรับโครงสร้างราคา
   const [pricing, setPricing] = useState(defaultPricing);
   const handlePriceChange = (category, id, newPrice) => {
     setPricing(prev => {
@@ -495,9 +489,8 @@ const DashboardPage = () => {
     }
   };
 
-  const [selectedRiders, setSelectedRiders] = useState({});
-
-  const [isStoreOpen, setIsStoreOpen] = useState(true);
+ const [selectedRiders, setSelectedRiders] = useState({});
+ const [isStoreOpen, setIsStoreOpen] = useState(true);
 
  const [calendarYear, setCalendarYear] = useState(() => new Date().getFullYear());
  const [calendarMonth, setCalendarMonth] = useState(() => new Date().getMonth());
@@ -599,7 +592,6 @@ const DashboardPage = () => {
     window.open(mapsUrl, '_blank', 'noopener,noreferrer');
   };
 
-  // คำนวณรายรับ
   const { 
     dailyRevenue, 
     weeklyRevenue, 
@@ -752,7 +744,6 @@ const DashboardPage = () => {
     };
   }, [orders, selectedMonth, selectedYear, revenueFilterDate]);
 
-  // สถิติลูกค้า
   const customerAnnualStats = useMemo(() => {
     const map = {};
     const targetYearStr = String(selectedYear);
@@ -1040,8 +1031,6 @@ const DashboardPage = () => {
 
   return (
     <div className="flex h-screen w-screen bg-slate-100 font-body text-slate-800 overflow-hidden text-sm">
-
-      {/* ป้ายแจ้งเตือน Floating Toast */}
       {toast.show && (
         <div className="fixed top-5 right-5 z-50 animate-in slide-in-from-top-4 duration-200">
           <div className={`p-3.5 rounded-2xl shadow-xl border flex items-center gap-3 backdrop-blur-md text-white ${
@@ -1059,7 +1048,6 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Modal ยืนยันการทำรายการสำคัญ */}
       {confirmModal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4 text-center border border-slate-100 animate-in zoom-in-95 duration-150">
@@ -1090,7 +1078,6 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Modal ปฏิเสธสลิป */}
       {rejectModal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-3.5 border border-slate-100">
@@ -1141,7 +1128,6 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Modal ยกเลิกออเดอร์ฉุกเฉิน */}
       {emergencyCancelModal.isOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl flex flex-col gap-4 border border-red-100 animate-in zoom-in-95 duration-150">
@@ -1195,7 +1181,6 @@ const DashboardPage = () => {
         </div>
       )}
       
-      {/* 1. Sidebar */}
       <aside 
         className={`${
           isSidebarOpen ? 'w-72' : 'w-20'
@@ -1417,7 +1402,6 @@ const DashboardPage = () => {
         </div>
       </aside>
 
-      {/* 2. Main Content Area */}
       <main className="flex-1 flex flex-col h-full overflow-hidden">
         <header className="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-xs">
           <div>
@@ -1451,7 +1435,6 @@ const DashboardPage = () => {
 
         <div className="flex-1 overflow-y-auto p-6">
 
-          {/* ======================= แท็บ 1: ตรวจสอบสลิป ======================= */}
           {activeTab === 'slips' && (
             <div className="space-y-6">
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -1631,7 +1614,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-                    {/* ======================= แท็บ 2: ออเดอร์กำลังดำเนินการ ======================= */}
+                  
           {activeTab === 'in_progress' && (
             <div className="space-y-6">
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-6">
@@ -1757,7 +1740,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 3: จัดการ & สถิติไรเดอร์ ======================= */}
+        
           {activeTab === 'riders' && (
             <div className="space-y-6 max-w-5xl">
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1838,7 +1821,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* การ์ดสรุปงานของไรเดอร์ */}
+          
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {riderStatsByPeriod.map(r => (
                   <div key={r.id} className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">
@@ -1872,7 +1855,7 @@ const DashboardPage = () => {
                 ))}
               </div>
 
-              {/* ตารางจัดการข้อมูลไรเดอร์ */}
+            
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="w-full overflow-x-auto">
                   <table className="w-full text-left text-sm border-collapse">
@@ -1940,7 +1923,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 4: ปรับโครงสร้างราคา ======================= */}
+      
           {activeTab === 'pricing' && (
             <div className="space-y-6 max-w-5xl">
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
@@ -1956,7 +1939,7 @@ const DashboardPage = () => {
                 </button>
               </div>
 
-              {/* หมวดซัก อบ พับ */}
+             
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <h4 className="font-bold text-sm text-slate-900">1. แพ็กเกจหลัก: ซัก อบ พับ (ตามขนาดตะกร้า)</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1977,7 +1960,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* หมวดชุดเครื่องนอน */}
+              
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <h4 className="font-bold text-sm text-slate-900">2. แพ็กเกจหลัก: ชุดเครื่องนอน / ผ้านวม</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1998,7 +1981,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* ความต้องการพิเศษ: ซัก อบ พับ */}
+              
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <h4 className="font-bold text-sm text-slate-900">3. ความต้องการพิเศษ: หมวดซัก อบ พับ (ผ้าเฉพาะทาง)</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -2023,7 +2006,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* ความต้องการพิเศษ: เครื่องนอน */}
+          
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <h4 className="font-bold text-sm text-slate-900">4. ความต้องการพิเศษ: หมวดชุดเครื่องนอน (แยกชิ้น)</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -2048,7 +2031,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* อุปกรณ์เสริม */}
+              
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
                 <div>
                   <h4 className="font-bold text-sm text-slate-900">5. ราคาถุงพลาสติกใส่ผ้า (อุปกรณ์เสริม)</h4>
@@ -2067,7 +2050,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 5: สถิติดูแลลูกค้าต่อปี ======================= */}
+         
           {activeTab === 'customers' && (
             <div className="space-y-6 max-w-5xl">
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between">
@@ -2137,7 +2120,6 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 6: รายการที่ส่งมอบสำเร็จแล้ว ======================= */}
           {activeTab === 'completed' && (
             <div className="space-y-6">
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-6">
@@ -2256,7 +2238,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 7: ออเดอร์ที่ถูกยกเลิก ======================= */}
+         
           {activeTab === 'cancelled' && (
             <div className="space-y-6">
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-6">
@@ -2363,7 +2345,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 8: สรุปรายรับ & กราฟสถิติ ======================= */}
+          
           {activeTab === 'analytics' && (
             <div className="space-y-6">
               
@@ -2433,7 +2415,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* กราฟสถิติรายรับ */}
+            
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-6">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                   <div className="flex items-center gap-3">
@@ -2578,7 +2560,7 @@ const DashboardPage = () => {
                 </div>
               </div>
 
-              {/* รายการคำสั่งซื้อที่คิดเป็นรายได้ */}
+         
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-slate-100">
                   <div>
@@ -2684,7 +2666,7 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 9: รายการปัญหาจากลูกค้า ======================= */}
+        
           {activeTab === 'reports' && (
             <div className="space-y-6">
               <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-6">
@@ -2791,9 +2773,8 @@ const DashboardPage = () => {
             </div>
           )}
 
-          {/* ======================= แท็บ 10: ปฏิทินร้าน (แก้ไขการเลือกเดือน/ปี แบบเสถียร 100%) ======================= */}
+        
           {activeTab === 'calendar' && (() => {
-            // คำนวณจำนวนวันในเดือน และวันแรกของสัปดาห์โดยใช้ State ตัวเลขโดยตรง
             const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
             const firstDayOfWeek = new Date(calendarYear, calendarMonth, 1).getDay();
 
@@ -2811,7 +2792,6 @@ const DashboardPage = () => {
             return (
               <div className="max-w-4xl space-y-6">
 
-                {/* Master Switch */}
                 <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-start gap-4">
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
@@ -2853,7 +2833,7 @@ const DashboardPage = () => {
                   </button>
                 </div>
 
-                {/* Calendar Grid */}
+              
                 <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
                   
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
@@ -2872,7 +2852,6 @@ const DashboardPage = () => {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      {/* Dropdown เลือกเดือน (0 = ม.ค., 8 = ก.ย., 9 = ต.ค., 10 = พ.ย., 11 = ธ.ค.) */}
                       <div className="relative inline-flex items-center">
                         <select
                           value={calendarMonth}
@@ -2886,7 +2865,6 @@ const DashboardPage = () => {
                         <ChevronDown size={14} className="text-slate-400 absolute right-2.5 pointer-events-none" />
                       </div>
 
-                      {/* Dropdown เลือกปี */}
                       <div className="relative inline-flex items-center">
                         <select
                           value={calendarYear}
@@ -2903,7 +2881,6 @@ const DashboardPage = () => {
                     </div>
                   </div>
 
-                  {/* Calendar Grid Display */}
                   <div className="bg-slate-50/70 p-4 rounded-3xl border border-slate-200/60">
                     <div className="grid grid-cols-7 gap-2 mb-2">
                       {weekHeaders.map((dayName, idx) => (
@@ -2972,7 +2949,6 @@ const DashboardPage = () => {
                     </div>
                   </div>
 
-                  {/* วันหยุดที่บันทึกไว้ในระบบ */}
                   <div className="pt-2">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
@@ -3016,7 +2992,6 @@ const DashboardPage = () => {
         </div>
       </main>
 
-      {/* Modal เพิ่มไรเดอร์ใหม่ */}
       {showAddRiderModal && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <form onSubmit={handleAddRider} className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl flex flex-col gap-4 border border-slate-100">
@@ -3066,7 +3041,6 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Modal แสดงรูปสลิป / รูปหลักฐาน */}
       {selectedSlipModal && (
         <div 
           className="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-150"

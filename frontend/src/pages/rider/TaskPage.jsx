@@ -71,7 +71,7 @@ const TaskPage = () => {
     }
   }, [activeRider, navigate]);
 
-  // ดึงรายการงานจาก MySQL API
+
     const loadOrdersFromApi = async (silent = false) => {
     try {
       if (!silent) setLoading(true);
@@ -109,7 +109,7 @@ const TaskPage = () => {
   const [historyFilterType, setHistoryFilterType] = useState('today');
   const [selectedCustomDate, setSelectedCustomDate] = useState(getTodayDateStr());
 
-  // จัดการการออกจากระบบ
+
   const handleLogout = () => {
     openConfirm({
       title: 'ออกจากระบบพนักงาน',
@@ -133,12 +133,12 @@ const TaskPage = () => {
   const todayMonthShort = new Intl.DateTimeFormat('th-TH', { month: 'short' }).format(now);
   const todayIdentifier = `${todayDay} ${todayMonthShort}`;
 
-  // 1. งานรับผ้าเข้าร้าน (Step 3: กำลังไปรับ, Step 4: ได้รับผ้าแล้วกำลังมาร้าน)
+  
   const myPickupOrders = (orders || []).filter(
     o => [3, 4].includes(Number(o.statusStep)) && (o.rider?.id === activeRider.id || !o.rider)
   );
 
-  // 2. งานส่งคืนผ้าให้ลูกค้า (Step 6: ซักเสร็จแล้ว ไรเดอร์กำลังนำส่งคืน)
+
   const myReturnOrders = (orders || []).filter(
     o => Number(o.statusStep) === 6 && (o.rider?.id === activeRider.id || !o.rider)
   );
@@ -152,7 +152,7 @@ const TaskPage = () => {
     return `${day} ${monthShort}`;
   };
 
-  // 3. กรองงานที่สำเร็จแล้ว
+
   const completedOrders = (orders || []).filter(o => {
     if (Number(o.statusStep) !== 7 || o.rider?.id !== activeRider.id) return false;
     const finishedTimeStr = String(o.deliveredAt || o.completedAt || o.createdAt || '');
@@ -179,7 +179,7 @@ const TaskPage = () => {
     prevPickupCount.current = myPickupOrders.length;
   }, [myPickupOrders.length]);
 
-  // อัปเดตสเต็ปงานและบันทึกตรงลง MySQL
+ 
   const handleAdvanceStep = async (orderId, nextStep, nextTitle) => {
     const realTimeNow = `${todayDay} ${todayMonthShort}, ${new Intl.DateTimeFormat('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date())} น.`;
 
@@ -213,7 +213,7 @@ const TaskPage = () => {
     }
   };
 
-  // ตรวจสอบรูปถ่ายก่อนกดยืนยันรับผ้าจากลูกค้า (Step 3 -> 4)
+ 
   const handleConfirmPickupOrder = (order) => {
     const hasPickupProof = Boolean(order.riderPickupImage || order.riderBasketImage);
 
@@ -226,7 +226,7 @@ const TaskPage = () => {
     handleAdvanceStep(order.id, 4, 'รับผ้าเข้าสู่ร้านเรียบร้อย');
   };
 
-  // ตรวจสอบรูปถ่ายก่อนกดยืนยันส่งมอบผ้าคืนลูกค้า (Step 6 -> 7)
+  
   const handleConfirmReturnOrder = (order) => {
     const hasDeliveryProof = Boolean(order.proofImage || order.riderDeliveryImage);
 
@@ -265,7 +265,7 @@ const TaskPage = () => {
         boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
       }}>
 
-        {/* Floating Toast */}
+       
         {toast.show && (
           <div className="absolute top-5 left-4 right-4 z-50 animate-in slide-in-from-top-4 duration-200">
             <div className={`p-3.5 rounded-2xl shadow-xl border flex items-center gap-3 backdrop-blur-md text-white ${
@@ -289,7 +289,7 @@ const TaskPage = () => {
           </div>
         )}
 
-        {/* Custom Confirmation Modal */}
+       
         {confirmModal.isOpen && (
           <div className="absolute inset-0 bg-slate-900/60 z-60 flex items-center justify-center p-6 backdrop-blur-xs animate-in fade-in duration-150">
             <div className="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-center border border-slate-100 animate-in zoom-in-95 duration-150">
@@ -320,7 +320,7 @@ const TaskPage = () => {
           </div>
         )}
 
-        {/* Header */}
+        
         <div style={{
           background: 'linear-gradient(135deg, #1d61f2 0%, #174ec2 100%)',
           color: '#ffffff',
@@ -358,7 +358,7 @@ const TaskPage = () => {
             </div>
           </div>
 
-          {/* แท็บสถานะงาน */}
+         
           <div className="grid grid-cols-3 gap-1.5 bg-black/15 p-1 rounded-2xl border border-white/15 text-xs font-semibold">
             <button
               type="button"
@@ -402,7 +402,7 @@ const TaskPage = () => {
           </div>
         </div>
 
-        {/* รายการงาน */}
+       
         <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3">
 
           {totalUrgentTasks > 0 && activeTab !== 'history' && (
@@ -422,7 +422,7 @@ const TaskPage = () => {
             </div>
           )}
 
-          {/* แท็บ 1: รับผ้า (เพิ่มเงื่อนไขตรวจรูปถ่ายตอนรับผ้า Step 3) */}
+         
           {activeTab === 'active' && (
             <>
               {myPickupOrders.length === 0 ? (
@@ -474,7 +474,7 @@ const TaskPage = () => {
                         <FileText size={14} /> รายละเอียดงานและ GPS
                       </button>
 
-                      {/* ปุ่ม Step 3: ต้องถ่ายรูปยืนยันจุดรับผ้าก่อน */}
+                     
                       {Number(order.statusStep) === 3 && (
                         hasPickupProof ? (
                           <button
@@ -495,7 +495,7 @@ const TaskPage = () => {
                         )
                       )}
 
-                      {/* ปุ่ม Step 4: นำส่งต่อแผนกซักอบ */}
+                      
                       {Number(order.statusStep) === 4 && (
                         <button
                           type="button"
@@ -512,7 +512,7 @@ const TaskPage = () => {
             </>
           )}
 
-          {/* แท็บ 2: ส่งคืน (มีเงื่อนไขตรวจรูปถ่ายส่งมอบ Step 6) */}
+          
           {activeTab === 'return' && (
             <>
               {myReturnOrders.length === 0 ? (
@@ -564,7 +564,7 @@ const TaskPage = () => {
                         <FileText size={14} /> ดูที่อยู่ส่งคืน &amp; นำทาง GPS
                       </button>
 
-                      {/* ปุ่มยืนยันส่งมอบพร้อมเงื่อนไขตรวจรูปถ่าย */}
+                      
                       {hasDeliveryProof ? (
                         <button
                           type="button"
@@ -589,7 +589,7 @@ const TaskPage = () => {
             </>
           )}
 
-          {/* แท็บ 3: สำเร็จแล้ว */}
+          
           {activeTab === 'history' && (
             <div className="flex flex-col gap-3">
               <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col gap-2">

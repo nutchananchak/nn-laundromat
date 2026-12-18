@@ -26,10 +26,8 @@ export default function PaymentPage() {
   const navigate = useNavigate();
   const location = useLocation() || {};
   const { userProfile, orders, setOrders } = useApp ? useApp() : {};
-
   const customerName = userProfile?.fullName || userProfile?.name || 'คุณลูกค้า';
   const customerPhone = userProfile?.phone || '';
-
   const orderData = location.state?.order;
   const isRetry = Boolean(location.state?.isRetry || orderData?.paymentRejected);
   const payableAmount = orderData ? (orderData.totalPrice || orderData.price || 0) : 0;
@@ -46,8 +44,6 @@ export default function PaymentPage() {
   const [slipImage, setSlipImage] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-
-  //State สำหรับ PromptPay QR Code จาก Backend
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [isQrLoading, setIsQrLoading] = useState(false);
   const [isDownloadingQr, setIsDownloadingQr] = useState(false);
@@ -66,7 +62,6 @@ export default function PaymentPage() {
     accountName: 'ธิดาพร อู่แสงทอง',
   };
 
-    //ดึง PromptPay QR Code จาก Backend 
   useEffect(() => {
     if (!orderData || payableAmount <= 0) return;
     let cancelled = false;
@@ -104,7 +99,7 @@ export default function PaymentPage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  //ฟังก์ชันดาวน์โหลด QR Code 
+
   const handleDownloadQr = async () => {
     if (!qrCodeUrl) return;
 
@@ -134,7 +129,6 @@ export default function PaymentPage() {
     }
   };
 
-  //บีบอัดรูปสลิปป้องกันขนาดล้น Network Payload
   const handleSlipChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -169,7 +163,7 @@ export default function PaymentPage() {
     }
   };
 
-  //ยืนยันการชำระเงินและบันทึกออเดอร์
+
   const handleConfirmPayment = async (e) => {
     e.preventDefault();
     if (!slipImage && !isFree) {
@@ -183,7 +177,6 @@ export default function PaymentPage() {
       setIsSubmitting(true);
 
       if (isRetry) {
-        //Retry Flow
         await updateOrder(orderData.id, {
           paymentVerified: false,
           paymentRejected: false,
@@ -229,7 +222,6 @@ export default function PaymentPage() {
         }
 
       } else {
-        //New Order Flow (ยิงตรงลง MySQL)
         const orderPayload = {
           customerName: orderData.customerName || customerName,
           customerPhone: orderData.customerPhone || customerPhone,
@@ -316,7 +308,6 @@ export default function PaymentPage() {
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       }} className="font-body text-base">
 
-        {/* Header */}
         <div style={{
           background: 'linear-gradient(135deg, #1d61f2 0%, #1045b8 100%)',
           color: '#ffffff',
@@ -337,7 +328,7 @@ export default function PaymentPage() {
           </div>
         </div>
 
-        {/* Scrollable Content */}
+   
         <div className="flex-1 overflow-y-auto px-6 py-6 pb-36 flex flex-col gap-5">
 
           {isRetry && (
@@ -347,7 +338,7 @@ export default function PaymentPage() {
             </div>
           )}
           
-          {/* สรุปคำสั่งซื้อ */}
+    
           <div className="bg-white p-4.5 rounded-3xl border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
               <span className="font-bold text-slate-900 text-sm">สรุปคำสั่งซื้อ</span>
@@ -423,7 +414,7 @@ export default function PaymentPage() {
 
           {!isFree ? (<>
 
-          {/* วิธีชำระเงิน */}
+    
           <div>
             <label className="block text-sm font-bold text-slate-900 mb-2">เลือกวิธีชำระเงิน</label>
             <div className="grid grid-cols-2 gap-3">
@@ -455,7 +446,7 @@ export default function PaymentPage() {
             </div>
           </div>
 
-          {/* รายละเอียด QR / บัญชี */}
+        
           <div className="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center text-center">
             {paymentMethod === 'qrcode' ? (
               <>
@@ -537,7 +528,7 @@ export default function PaymentPage() {
             )}
           </div>
 
-          {/* แนบสลิป */}
+         
           <div>
             <label className="block text-sm font-bold text-slate-900 mb-1">
               {isRetry ? 'แนบสลิปใหม่ที่ถูกต้อง' : 'แนบสลิปหลักฐานการโอนเงิน'}
@@ -582,7 +573,7 @@ export default function PaymentPage() {
 
         </div>
 
-        {/* ส่วนสรุปราคาและปุ่มยืนยัน */}
+    
         <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-6 py-3.5 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] flex flex-col gap-2.5 z-30">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-slate-600">
@@ -612,7 +603,7 @@ export default function PaymentPage() {
           </button>
         </div>
 
-        {/* แจ้งเตือนส่งสลิปสำเร็จ */}
+  
         {isSuccessModalOpen && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-xs">
             <div className="bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center animate-in zoom-in-95 duration-200">
@@ -638,7 +629,7 @@ export default function PaymentPage() {
           </div>
         )}
 
-        {/* แจ้งเตือนข้อผิดพลาด */}
+     
         {alertModal.isOpen && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-xs">
             <div className="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-150">

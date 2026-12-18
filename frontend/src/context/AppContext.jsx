@@ -3,7 +3,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 const AppContext = createContext();
 
 export function AppProvider({ children }) {
-  // 1. ข้อมูลผู้ใช้ฝั่งลูกค้า (Customer Session)
+  //Customer Session
   const [userProfile, setUserProfile] = useState(() => {
     try {
       const savedUser = localStorage.getItem('currentUser') || localStorage.getItem('userProfile');
@@ -50,7 +50,7 @@ export function AppProvider({ children }) {
     setSelectedAddressId(null);
   };
 
-  // 2. ข้อมูลพนักงานรับ-ส่งผ้า (Rider Session)
+  //Rider Session
   const [currentRider, setCurrentRider] = useState(() => {
     try {
       const savedRider = localStorage.getItem('currentRider');
@@ -76,7 +76,7 @@ export function AppProvider({ children }) {
     } catch (e) {}
   };
 
-  // 3. หมุดที่อยู่ลูกค้า
+  //หมุดที่อยู่ลูกค้า
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
 
@@ -132,10 +132,9 @@ export function AppProvider({ children }) {
     } catch (e) {}
   };
 
-  // 4. รายการออเดอร์ (เก็บใน React State ล้วนๆ ไม่ยัดลง localStorage อีกต่อไป)
+  //รายการออเดอร์
   const [orders, setOrders] = useState([]);
 
-  // ล้างแคช orders เก่าที่ตกค้างใน localStorage ทิ้งทันทีเมื่อเปิดแอป
   useEffect(() => {
     try {
       localStorage.removeItem('orders');

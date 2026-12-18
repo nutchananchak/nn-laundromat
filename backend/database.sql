@@ -58,44 +58,45 @@ CREATE TABLE IF NOT EXISTS `Order` (
     plastic_bag_count INT DEFAULT 0,
     note TEXT NULL,
 
-    -- โปรโมชันสะสมแต้ม 10 ฟรี 1
+   
     is_reward_used BOOLEAN DEFAULT FALSE,
     discount_amount DECIMAL(10, 2) DEFAULT 0.00,
+    reward_applied TINYINT(1) NOT NULL DEFAULT 0,
 
-    -- รูปที่โค้ดใช้จริง (รูปอื่นๆ เก็บใน Evidence_Photo)
+    
     rider_basket_image LONGTEXT NULL,
     proof_image LONGTEXT NULL,
 
-    -- สถานะขั้นตอนงาน
+    
     status VARCHAR(50) DEFAULT 'pending',
     status_step INT DEFAULT 1,
     status_title VARCHAR(100) DEFAULT 'รอตรวจสอบยอดเงิน',
 
-    -- การชำระเงิน
+    
     payment_status VARCHAR(50) DEFAULT 'pending',
     payment_verified BOOLEAN DEFAULT FALSE,
     payment_rejected BOOLEAN DEFAULT FALSE,
     reject_reason TEXT NULL,
 
-    -- การยกเลิกและคืนเงิน
+    
     cancelled_at VARCHAR(100) NULL,
     cancel_reason TEXT NULL,
     refund_status ENUM('none', 'pending', 'refunded') DEFAULT 'none',
     refund_amount DECIMAL(10, 2) DEFAULT 0.00,
     refunded_at VARCHAR(100) NULL,
 
-    -- การมอบหมายไรเดอร์
+  
     pickup_rider_id VARCHAR(20) NULL,
     delivery_rider_id VARCHAR(20) NULL,
 
-    -- ไทม์สแตมป์ (ข้อความภาษาไทยไว้แสดงผล เพราะหน้าเว็บกรองด้วยข้อความนี้อยู่)
+   
     created_at VARCHAR(100) NOT NULL,
     verified_at VARCHAR(100) NULL,
     picked_up_at VARCHAR(100) NULL,
     delivering_at VARCHAR(100) NULL,
     delivered_at VARCHAR(100) NULL,
 
-    -- เวลาจริงสำหรับเรียงลำดับ (created_at เป็นข้อความ เรียงตามเวลาไม่ได้)
+   
     created_at_ts DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     INDEX idx_order_phone (customer_phone),
@@ -118,7 +119,7 @@ CREATE TABLE IF NOT EXISTS Order_Special_Items (
     CONSTRAINT fk_special_order FOREIGN KEY (order_id) REFERENCES `Order`(order_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- หนึ่งออเดอร์มีหนึ่งการชำระเงิน (โค้ดอัปเดตด้วย WHERE order_id และ JOIN กับ Order)
+
 CREATE TABLE IF NOT EXISTS Payment (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
     order_id VARCHAR(50) NOT NULL,
@@ -133,7 +134,7 @@ CREATE TABLE IF NOT EXISTS Payment (
     CONSTRAINT fk_payment_order FOREIGN KEY (order_id) REFERENCES `Order`(order_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- photo_type เป็น VARCHAR เพราะโค้ดบันทึกค่า customer_basket, rider_pickup, pickup, delivery
+
 CREATE TABLE IF NOT EXISTS Evidence_Photo (
     photo_id INT AUTO_INCREMENT PRIMARY KEY,
     order_id VARCHAR(50) NOT NULL,
@@ -144,6 +145,7 @@ CREATE TABLE IF NOT EXISTS Evidence_Photo (
     CONSTRAINT fk_evidence_order FOREIGN KEY (order_id) REFERENCES `Order`(order_id) ON DELETE CASCADE,
     CONSTRAINT fk_evidence_rider FOREIGN KEY (uploaded_by_rider_id) REFERENCES Rider(rider_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE IF NOT EXISTS Customer_Report (
     report_id VARCHAR(50) PRIMARY KEY,
@@ -157,9 +159,14 @@ CREATE TABLE IF NOT EXISTS Customer_Report (
     INDEX idx_report_phone (customer_phone)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ============================================================
--- ข้อมูลตั้งต้น: INSERT IGNORE จึงรันซ้ำได้ ไม่ทับข้อมูลที่แอดมินแก้ไว้
--- ============================================================
+
+CREATE TABLE IF NOT EXISTS Store_Settings (
+    setting_key VARCHAR(50) PRIMARY KEY,
+    setting_value LONGTEXT NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 INSERT IGNORE INTO Service_Type (service_id, name, base_price) VALUES
 ('wash_dry_fold', 'ซัก อบ พับ', 160.00),
 ('bedding', 'ชุดเครื่องนอน / แยกชิ้น', 200.00);
@@ -188,7 +195,8 @@ INSERT IGNORE INTO Service_Pricing (pricing_id, category, name, price, unit, des
 ('duvet_6', 'specialBedding', 'ผ้านวม 6 ฟุต', 180.00, 'ผืน', 'ผ้านวมแยกผืน'),
 ('extra_bag', 'extra', 'ถุงพลาสติกใส่ผ้า', 5.00, 'ใบ', 'ถุงกันเปื้อนสำหรับจัดส่ง');
 
--- รหัสผ่านตั้งต้นเป็นข้อความธรรมดา ต้องเปลี่ยนหลังติดตั้งจริง (ดูหมายเหตุเรื่อง bcrypt)
+
+
 INSERT IGNORE INTO Rider (rider_id, name, phone_number, password, status) VALUES
 ('RD-01', 'วรรณา สีดา', '0942855891', 'rider1', 'active'),
 ('RD-02', 'วันดี ทองอ่อน', '0831887742', 'rider2', 'active'),

@@ -17,7 +17,7 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use((res) => res, handleAuthError);
 
-// 1. ดึงรายการออเดอร์ (ผู้ใช้แต่ละ role จะได้เฉพาะที่ตัวเองมีสิทธิ์เห็น)
+
 export const fetchOrders = async (userId = null) => {
   const response = await api.get('/orders', {
     params: { ...(userId ? { userId } : {}), _t: Date.now() },
@@ -26,7 +26,7 @@ export const fetchOrders = async (userId = null) => {
   return response.data || [];
 };
 
-// 2. สร้างออเดอร์ใหม่
+
 export const createNewOrder = async (orderData) => {
   try {
     const response = await api.post('/orders', orderData);
@@ -37,7 +37,7 @@ export const createNewOrder = async (orderData) => {
   }
 };
 
-// 3. อัปเดตออเดอร์
+
 export const updateOrder = async (orderId, updateData) => {
   try {
     const response = await api.put(`/orders/${orderId}`, updateData);

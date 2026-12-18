@@ -35,7 +35,7 @@ import BottomNav from '../../components/layout/BottomNav';
 import { useApp } from '../../context/AppContext';
 import { updateProfileApi, requestOtpApi, verifyOtpApi } from '../../api/auth';
 
-//google maps api
+
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 const STORE_COORDS = { lat: 13.709648150061998, lng: 100.62401489583843 };
 const MAX_DELIVERY_RADIUS_KM = 3.0;
@@ -101,7 +101,7 @@ export default function ProfilePage() {
   const [editName, setEditName] = useState(userProfile?.fullName || userProfile?.name || '');
   const [editPhone, setEditPhone] = useState(userProfile?.phone || '');
 
-  // OTP State
+  
   const [otpStep, setOtpStep] = useState('input');
   const [inputOtp, setInputOtp] = useState('');
   const [otpCountdown, setOtpCountdown] = useState(60);
@@ -636,7 +636,6 @@ export default function ProfilePage() {
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       }} className="font-body text-base">
 
-        {/* Floating Toast */}
         {toast.show && (
           <div className="absolute top-5 left-4 right-4 z-50 animate-in slide-in-from-top-4 duration-200">
             <div className={`p-3.5 rounded-2xl shadow-xl border flex items-center gap-3 backdrop-blur-md text-white ${
@@ -652,7 +651,7 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Header */}
+       
         <div style={{
           background: 'linear-gradient(135deg, #1d61f2 0%, #1045b8 100%)',
           color: '#ffffff',
@@ -674,7 +673,7 @@ export default function ProfilePage() {
           </button>
         </div>
 
-        {/* Content Body */}
+   
         <div className="flex-1 overflow-y-auto px-6 py-5 pb-28 flex flex-col gap-4">
 
           <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col items-center text-center relative">
@@ -868,7 +867,7 @@ export default function ProfilePage() {
 
         </div>
 
-        {/* Modal ที่อยู่ Google Maps (Mount ด้วย React Portal ตรงสู่ document.body) */}
+      
         {showAddressModal && typeof document !== 'undefined' && createPortal(
           <div 
             style={{ 
@@ -898,7 +897,7 @@ export default function ProfilePage() {
                 position: 'relative'
               }}
             >
-              {/* Header */}
+             
               <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between shrink-0 bg-white">
                 <div>
                   <h3 className="font-bold text-sm text-slate-900 flex items-center gap-1.5">
@@ -916,7 +915,7 @@ export default function ProfilePage() {
                 </button>
               </div>
 
-              {/* ส่วนบน: Search + แผนที่ Google Map */}
+              
               <div className="shrink-0 flex flex-col bg-slate-100 border-b border-slate-200">
                 <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-100 relative z-30">
                   <form onSubmit={handleDirectSearch} className="relative flex gap-2">
@@ -1042,7 +1041,7 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {/* ส่วนฟอร์มกรอกข้อมูล: รองรับทั้งแตะ Quick Tags และพิมพ์ได้โดยไม่หลุดโฟกัส */}
+            
               <form 
                 onSubmit={handleSaveAddress}
                 className="flex-1 min-h-0 flex flex-col bg-white overflow-hidden"
@@ -1072,7 +1071,6 @@ export default function ProfilePage() {
                       className="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl text-xs font-semibold text-slate-800 outline-none focus:border-[#1d61f2] focus:bg-white"
                     />
 
-                    {/* Quick Tags ช่วยให้ลูกค้ากดเลือกคำยอดฮิตได้ทันที */}
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap">
                       {['บ้าน', 'คอนโด', 'ที่ทำงาน', 'หอพัก'].map((tag) => (
                         <button
@@ -1109,7 +1107,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                {/* แถบปุ่ม Action ด้านล่างสุด */}
+               
                 <div className="p-4 bg-white border-t border-slate-100 flex gap-2 shrink-0 shadow-lg">
                   <button 
                     type="button" 
@@ -1137,7 +1135,7 @@ export default function ProfilePage() {
           document.body
         )}
 
-        {/* Modal แก้ไขข้อมูลส่วนตัว + OTP */}
+      
         {showEditProfileModal && typeof document !== 'undefined' && createPortal(
           <div style={{ position: 'fixed', inset: 0, zIndex: 999999, backgroundColor: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', backdropFilter: 'blur(4px)' }}>
             <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl flex flex-col gap-4 border border-slate-100">
@@ -1271,7 +1269,7 @@ export default function ProfilePage() {
           document.body
         )}
 
-        {/* Modal แจ้งเรื่องร้องเรียน */}
+      
         {showReportModal && typeof document !== 'undefined' && createPortal(
           <div style={{ position: 'fixed', inset: 0, zIndex: 999999, backgroundColor: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', backdropFilter: 'blur(4px)' }}>
             <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl flex flex-col gap-3.5 border border-slate-100">
@@ -1335,7 +1333,6 @@ export default function ProfilePage() {
           document.body
         )}
 
-        {/* Confirmation Modal */}
         {confirmModal.isOpen && typeof document !== 'undefined' && createPortal(
           <div style={{ position: 'fixed', inset: 0, zIndex: 999999, backgroundColor: 'rgba(15, 23, 42, 0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem', backdropFilter: 'blur(4px)' }}>
             <div className="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl flex flex-col gap-4 text-center border border-slate-100 animate-in zoom-in-95 duration-150">

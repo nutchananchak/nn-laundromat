@@ -22,15 +22,13 @@ export default function NewOrderPage() {
   const location = useLocation() || {};
   const reorderData = location.state || {};
   const { currentAddress, userProfile, addresses, setSelectedAddressId } = useApp ? useApp() : {};
-
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
-
   const serviceType = reorderData.service || location.state?.service || 'wash_dry_fold';
   const [showAddressModal, setShowAddressModal] = useState(false);
   const displayAddress = currentAddress ? `${currentAddress.title} ${currentAddress.detail}` : (reorderData.address || null);
 
-  //ดึง Dynamic Pricing ที่แอดมินบันทึกไว้กรณีปรับโครงสร้างราคา
+
   const [dynamicPricing, setDynamicPricing] = useState(null);
 
    useEffect(() => {
@@ -41,7 +39,7 @@ export default function NewOrderPage() {
      return () => { cancelled = true; };
    }, []);
 
-  // แพ็กเกจหลัก
+
   const packages = useMemo(() => {
     if (serviceType === 'bedding') {
       const savedBedding = dynamicPricing?.bedding || [];
@@ -59,7 +57,7 @@ export default function NewOrderPage() {
     ];
   }, [serviceType, dynamicPricing]);
 
-  // ความต้องการพิเศษ (แยกชิ้น)
+
   const currentSpecialOptions = useMemo(() => {
     if (serviceType === 'bedding') {
       return dynamicPricing?.specialBedding || [
@@ -96,7 +94,6 @@ export default function NewOrderPage() {
   const [agreed, setAgreed] = useState(false);
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [plasticBagCount, setPlasticBagCount] = useState(0);
-
   const [alertModal, setAlertModal] = useState({ isOpen: false, title: '', message: '' });
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
@@ -356,9 +353,7 @@ export default function NewOrderPage() {
           </div>
         </div>
 
-        {/* ส่วนเนื้อหา Scrollable */}
         <div className="flex-1 overflow-y-auto px-6 py-6 pb-32 flex flex-col gap-6">
-          {/* สถานที่รับ-ส่งผ้า */}
           <div>
             <label className="block text-sm font-semibold text-gray-900 mb-2">สถานที่รับ-ส่งผ้า</label>
             <div className={`p-4 rounded-2xl border flex items-start gap-3 shadow-xs transition ${
@@ -383,7 +378,6 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* เลือกแพ็กเกจหลัก */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">
@@ -427,7 +421,6 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* ความต้องการพิเศษ (แยกชิ้น) */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">
@@ -485,7 +478,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* ตัวเลือกรับถุงพลาสติกใส่ผ้า */}
+      
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">
@@ -529,7 +522,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* รอบเวลารับผ้า */}
+  
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">รอบเวลารับผ้า</label>
@@ -564,7 +557,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* รอบเวลาส่งผ้าคืน */}
+   
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-bold text-gray-900">รอบเวลาส่งผ้าคืน</label>
@@ -599,7 +592,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* ถ่ายรูปตะกร้าผ้า */}
+    
           <div>
             <label className="block text-sm font-bold text-gray-900 mb-1">รูปถ่ายตะกร้าผ้า / จุดวางผ้า</label>
             <p className="text-xs text-gray-500 mb-2.5">เลือกถ่ายจากกล้องหรืออัปโหลดภาพเพื่อให้ไรเดอร์หาจุดรับผ้าได้ถูกต้อง</p>
@@ -665,7 +658,7 @@ export default function NewOrderPage() {
             )}
           </div>
 
-          {/* หมายเหตุ */}
+    
           <div>
             <label className="block text-sm font-bold text-gray-900 mb-2">หมายเหตุถึงพนักงาน (ถ้ามี)</label>
             <div className="bg-white p-3.5 rounded-2xl border border-gray-100 flex items-start gap-2.5 shadow-sm">
@@ -679,7 +672,7 @@ export default function NewOrderPage() {
             </div>
           </div>
 
-          {/* ยอมรับเงื่อนไข */}
+   
           <div 
             onClick={() => setAgreed(!agreed)}
             className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center gap-3.5 shadow-xs ${
@@ -707,7 +700,7 @@ export default function NewOrderPage() {
 
         </div>
 
-        {/* บาร์สรุปราคาและปุ่มยืนยัน */}
+    
         <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-3.5 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] flex flex-col gap-2.5 z-30">
             {useReward && (
             <div className="flex items-center justify-between text-xs font-bold text-amber-600">
@@ -735,7 +728,7 @@ export default function NewOrderPage() {
           </button>
         </div>
 
-        {/* Modal เลือกที่อยู่ */}
+    
         {showAddressModal && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-end justify-center backdrop-blur-xs">
             <div className="bg-white w-full max-w-[430px] rounded-t-3xl p-5 shadow-2xl flex flex-col gap-4 animate-in slide-in-from-bottom duration-200">
@@ -801,7 +794,7 @@ export default function NewOrderPage() {
           </div>
         )}
 
-        {/* Modal ข้อตกลง */}
+  
         {showTermsModal && (
           <div className="absolute inset-0 bg-black/50 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
             <div className="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl flex flex-col max-h-[80vh]">
@@ -837,7 +830,7 @@ export default function NewOrderPage() {
           </div>
         )}
 
-        {/* Modal ยืนยันการสั่งบริการ */}
+    
         {showConfirmModal && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-xs">
             <div className="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl flex flex-col gap-4 border border-slate-100 animate-in zoom-in-95 duration-150">
@@ -906,7 +899,7 @@ export default function NewOrderPage() {
           </div>
         )}
 
-        {/* Alert Modal */}
+    
         {alertModal.isOpen && (
           <div className="absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-xs">
             <div className="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl flex flex-col items-center text-center animate-in zoom-in-95 duration-150">

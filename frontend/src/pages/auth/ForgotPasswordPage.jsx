@@ -116,7 +116,6 @@ export default function ForgotPasswordPage() {
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
 
-  // นับเวลาถอยหลังสำหรับการขอ OTP ใหม่
   useEffect(() => {
     let timer;
     if (step === 2 && countdown > 0) {
@@ -125,7 +124,6 @@ export default function ForgotPasswordPage() {
     return () => clearInterval(timer);
   }, [step, countdown]);
 
-  // 1. ขอรหัส OTP ส่ง SMS จริงผ่าน Thaibulksms
   const handleRequestOtp = async (e) => {
     if (e) e.preventDefault();
     setErrorMsg('');
@@ -151,7 +149,6 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  // 2. ตรวจสอบรหัส OTP กับ Backend
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -177,7 +174,6 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  // 3. ตั้งรหัสผ่านใหม่และอัปเดตลง MySQL
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -225,7 +221,6 @@ export default function ForgotPasswordPage() {
         </div>
       )}
 
-      {/* Step 1: กรอกเบอร์โทรศัพท์เพื่อขอรับ OTP */}
       {step === 1 && (
         <form onSubmit={handleRequestOtp}>
           <p style={{ fontSize: '13.5px', color: '#64748b', marginBottom: '20px', textAlign: 'center', lineHeight: '1.5' }}>
@@ -265,7 +260,6 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      {/* Step 2: กรอกรหัส OTP ที่ได้รับทาง SMS */}
       {step === 2 && (
         <form onSubmit={handleVerifyOtp}>
           <p style={{ fontSize: '13.5px', color: '#64748b', marginBottom: '20px', textAlign: 'left', lineHeight: '1.5' }}>
@@ -314,7 +308,6 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      {/* Step 3: ตั้งรหัสผ่านใหม่ */}
       {step === 3 && (
         <form onSubmit={handleResetPassword}>
           <p style={{ fontSize: '13.5px', color: '#64748b', marginBottom: '20px', textAlign: 'center', lineHeight: '1.5' }}>

@@ -32,7 +32,7 @@ export default function OrdersPage() {
   const { orders, setOrders, userProfile } = useApp ? useApp() : { orders: [], userProfile: null };
   const [activeTab, setActiveTab] = useState('in_progress');
 
-  // ดึงรายการออเดอร์สดจาก MySQL
+  
   useEffect(() => {
     const loadLiveOrders = async () => {
       try {
@@ -52,7 +52,7 @@ export default function OrdersPage() {
     return () => clearInterval(timer);
   }, [setOrders]);
 
-  // แยก Order ตาม User ปัจจุบัน
+ 
   const currentUserId = userProfile?.phone || userProfile?.id || userProfile?.email;
   const userOrders = (orders || []).filter(o => {
     if (!currentUserId) return true;
@@ -98,7 +98,6 @@ export default function OrdersPage() {
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       }} className="font-body text-base">
 
-        {/* Header */}
         <div style={{
           background: 'linear-gradient(135deg, #1d61f2 0%, #1045b8 100%)',
           color: '#ffffff',
@@ -119,10 +118,8 @@ export default function OrdersPage() {
           </button>
         </div>
 
-        {/* Scrollable Content */}
+     
         <div className="flex-1 overflow-y-auto px-5 py-5 pb-32 flex flex-col gap-4">
-
-          {/* แท็บสลับ 3 สถานะ */}
           <div className="bg-slate-200/80 p-1.5 rounded-2xl flex gap-1">
             <button
               type="button"
@@ -164,7 +161,7 @@ export default function OrdersPage() {
             </button>
           </div>
 
-          {/* ================= แท็บ 1: กำลังดำเนินการ ================= */}
+        
           {activeTab === 'in_progress' && (
             inProgressOrders.length === 0 ? (
               <div className="py-20 text-center text-slate-400 text-xs font-medium">
@@ -247,7 +244,7 @@ export default function OrdersPage() {
             )
           )}
 
-          {/* ================= แท็บ 2: ประวัติสำเร็จ ================= */}
+      
           {activeTab === 'history' && (
             historyOrders.length === 0 ? (
               <div className="py-20 text-center text-slate-400 text-xs font-medium">
@@ -307,7 +304,7 @@ export default function OrdersPage() {
             )
           )}
 
-          {/* ================= แท็บ 3: รายการที่ยกเลิก ================= */}
+        
           {activeTab === 'cancelled' && (
             cancelledOrders.length === 0 ? (
               <div className="py-20 text-center text-slate-400 text-xs font-medium">

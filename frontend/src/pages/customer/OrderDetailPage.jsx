@@ -100,7 +100,6 @@ export default function OrderDetailPage() {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  // ดึงข้อมูลออเดอร์สดจาก API โดยไม่อัดรูป Base64 ลงใน localStorage
   useEffect(() => {
     const fetchLiveDetail = async () => {
       try {
@@ -264,7 +263,6 @@ export default function OrderDetailPage() {
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
       }} className="font-body text-base">
 
-        {/* Header */}
         <div style={{
           background: 'linear-gradient(135deg, #1d61f2 0%, #1045b8 100%)',
           color: '#ffffff',
@@ -286,11 +284,9 @@ export default function OrderDetailPage() {
           </div>
         </div>
 
-        {/* แบบที่ 1: กำลังดำเนินการ (Step 1-6) */}
+
         {!isCompleted ? (
           <div className="flex-1 overflow-y-auto px-5 py-5 pb-32 flex flex-col gap-4">
-            
-            {/* การ์ดสถานะปัจจุบัน */}
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
               <div>
                 <span className="text-[11px] text-slate-400 font-medium block">สถานะปัจจุบัน</span>
@@ -305,7 +301,7 @@ export default function OrderDetailPage() {
               </div>
             </div>
 
-            {/* ภาพถ่ายยืนยันจากไรเดอร์ตอนรับผ้า */}
+      
             {currentStep >= 4 && (order.riderPickupImage || order.riderBasketImage) ? (
               <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
@@ -338,7 +334,7 @@ export default function OrderDetailPage() {
               )
             )}
 
-            {/* ผู้ดูแลการจัดส่ง */}
+       
             <div className="bg-white p-4 rounded-3xl border border-slate-200 shadow-xs flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1d61f2] flex items-center justify-center shrink-0">
@@ -361,7 +357,7 @@ export default function OrderDetailPage() {
               )}
             </div>
 
-            {/* ไทม์ไลน์ขั้นตอน */}
+          
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col gap-3">
               <h3 className="font-bold text-xs text-slate-900">ไทม์ไลน์ขั้นตอนการให้บริการ</h3>
               <div className="flex flex-col gap-4 relative pl-3 border-l-2 border-slate-100 ml-2 mt-1">
@@ -392,7 +388,7 @@ export default function OrderDetailPage() {
               </div>
             </div>
 
-            {/* ข้อมูลคำสั่งซื้อ */}
+           
             <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs flex flex-col gap-3 text-xs">
               <span className="font-bold text-slate-900">ข้อมูลคำสั่งซื้อ</span>
               <div className="flex justify-between text-slate-600 pb-2 border-b border-slate-100">
@@ -413,7 +409,7 @@ export default function OrderDetailPage() {
               </div>
             </div>
 
-            {/* ปุ่มแจ้งปัญหา */}
+       
             <button
               type="button"
               onClick={() => navigate('/profile')}
@@ -422,7 +418,7 @@ export default function OrderDetailPage() {
               <AlertCircle size={14} className="text-red-500" /> แจ้งปัญหาเกี่ยวกับออเดอร์นี้
             </button>
 
-            {/* ปุ่มปิด */}
+           
             <button
               type="button"
               onClick={() => navigate('/home')}
@@ -433,7 +429,7 @@ export default function OrderDetailPage() {
 
           </div>
         ) : (
-          /* แบบที่ 2: ใบเสร็จรับเงิน (Step 7 ส่งสำเร็จแล้ว) */
+       
           <div className="flex-1 overflow-y-auto px-5 py-5 pb-32 flex flex-col gap-4">
             
             <div className="bg-white rounded-3xl p-6 shadow-xs border border-slate-200 flex flex-col gap-4 relative">
@@ -480,12 +476,11 @@ export default function OrderDetailPage() {
 
               <div className="h-[1px] bg-slate-100"></div>
 
-              {/* สรุปรายการค่าบริการ */}
               <div className="flex flex-col gap-2">
                 <span className="text-xs font-bold text-slate-900">สรุปรายการค่าบริการ</span>
                 <div className="bg-slate-50 p-3.5 rounded-2xl flex flex-col gap-2.5 border border-slate-100">
                   
-                  {/* แสดงราคาแพ็กเกจหลัก (คำนวณอัตโนมัติ ไม่ขึ้น 0 บาทแน่นอน) */}
+                  
                   {order.packageName && !order.packageName.includes('เฉพาะรายการพิเศษ') && (() => {
                     const rawPrice = Number(order.basePrice || order.packagePrice || order.price || 0);
                     if (rawPrice > 0) {
@@ -563,7 +558,7 @@ export default function OrderDetailPage() {
                 </div>
               </div>
 
-              {/* ยอดชำระสุทธิ */}
+        
               <div className="flex justify-between items-center pt-2 border-t border-dashed border-slate-200">
                 <span className="font-bold text-xs text-slate-700">ยอดชำระสุทธิ</span>
                 <span className="font-bold text-base text-slate-900">
@@ -573,7 +568,7 @@ export default function OrderDetailPage() {
 
               <div className="h-[1px] bg-slate-100"></div>
 
-              {/* ผู้ดูแลการจัดส่ง */}
+            
               <div className="flex flex-col gap-2 text-xs">
                 <span className="font-bold text-slate-900">ผู้ดูแลการจัดส่ง</span>
                 <div className="bg-slate-50 p-3 rounded-2xl flex items-center justify-between border border-slate-100">
@@ -594,7 +589,7 @@ export default function OrderDetailPage() {
 
               <div className="h-[1px] bg-slate-100"></div>
 
-              {/* กำหนดการรับ-ส่งและที่อยู่ */}
+             
               <div className="flex flex-col gap-2 text-xs">
                 <span className="font-bold text-slate-900">กำหนดการรับ-ส่ง</span>
                 <div className="flex items-start gap-2.5 text-slate-600">
@@ -616,7 +611,7 @@ export default function OrderDetailPage() {
 
             </div>
 
-            {/* ปุ่มสั่งบริการนี้อีกครั้ง */}
+           
             <button
               type="button"
               onClick={handleReorder}
@@ -625,7 +620,7 @@ export default function OrderDetailPage() {
               <Repeat size={15} /> สั่งบริการนี้อีกครั้ง
             </button>
 
-            {/* ปุ่มแจ้งปัญหา */}
+           
             <button
               type="button"
               onClick={() => navigate('/profile')}
@@ -634,7 +629,7 @@ export default function OrderDetailPage() {
               <AlertCircle size={14} className="text-red-500" /> แจ้งปัญหาเกี่ยวกับออเดอร์นี้
             </button>
 
-            {/* ปุ่มปิด */}
+           
             <button
               type="button"
               onClick={handleFinish}
@@ -646,7 +641,7 @@ export default function OrderDetailPage() {
           </div>
         )}
 
-        {/* Modal แสดงหลักฐานส่งมอบผ้า */}
+        
         {showDeliveryProofModal && (
           <div className="fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-150">
             <div className="bg-white w-full max-w-[390px] rounded-3xl p-5 shadow-2xl flex flex-col gap-3.5 border border-slate-100">

@@ -22,8 +22,7 @@ const LoginForm = ({
 }) => {
   const [identifier, setIdentifier] = useState(initialIdentifier);
   const [password, setPassword] = useState(initialPassword);
-
-  // บังคับ Sync ค่าลงช่องกรอกทันทีที่ได้รับค่าจากหน้า Login
+  
   useEffect(() => {
     if (initialIdentifier !== undefined) {
       setIdentifier(initialIdentifier);
